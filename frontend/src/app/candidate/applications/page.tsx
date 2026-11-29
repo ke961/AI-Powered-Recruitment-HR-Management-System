@@ -147,6 +147,40 @@ export default function CandidateApplicationsPage() {
                   </div>
                 </div>
 
+                {/* Visual Pipeline Progression Stepper */}
+                <div className="py-2">
+                  <div className="flex items-center justify-between relative">
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-100 -z-0" />
+                    {['APPLIED', 'SCREENING', 'SHORTLISTED', 'INTERVIEW', 'OFFER', 'HIRED'].map((step, idx) => {
+                      const stagesOrder = ['APPLIED', 'SCREENING', 'SHORTLISTED', 'INTERVIEW', 'OFFER', 'HIRED'];
+                      const currentIdx = stagesOrder.indexOf(app.stage);
+                      const isComplete = currentIdx >= idx;
+                      const isCurrent = app.stage === step;
+
+                      return (
+                        <div key={step} className="flex flex-col items-center relative z-10">
+                          <div
+                            className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition shadow-xs ${
+                              isCurrent
+                                ? 'bg-brand-600 text-white ring-4 ring-brand-100'
+                                : isComplete
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-slate-200 text-slate-500'
+                            }`}
+                          >
+                            {isComplete ? '✓' : idx + 1}
+                          </div>
+                          <span className={`text-[10px] mt-1.5 font-bold uppercase tracking-tight ${
+                            isCurrent ? 'text-brand-700' : isComplete ? 'text-slate-800' : 'text-slate-400'
+                          }`}>
+                            {step}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* Scheduled Interviews Box */}
                 {app.interviews && app.interviews.length > 0 && (
                   <div className="bg-purple-50/60 rounded-2xl p-4 border border-purple-200">
