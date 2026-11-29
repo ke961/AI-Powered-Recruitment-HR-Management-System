@@ -31,15 +31,14 @@
 6. [Role-Based Access Control (RBAC) Matrix](#-role-based-access-control-rbac-matrix)
 7. [REST API Documentation & Endpoint Directory](#-rest-api-documentation--endpoint-directory)
 8. [Frontend Interface & Route Directory](#-frontend-interface--route-directory)
-9. [Configuration & Environment Variables](#-configuration--environment-variables)
-10. [Step-by-Step Installation & Quickstart](#-step-by-step-installation--quickstart)
-    - [Method A: Zero-Config Local Development (SQLite)](#method-a-zero-config-local-development-fastest-zero-dependencies)
-    - [Method B: Full-Stack Docker Compose (PostgreSQL & Redis)](#method-b-full-stack-docker-compose-production-parity)
-11. [Interactive Sandbox & Demo Credentials](#-interactive-sandbox--demo-credentials)
-12. [Testing & Quality Assurance](#-testing--quality-assurance)
-13. [Security, Hardening & Compliance](#-security-hardening--compliance)
-14. [Troubleshooting & FAQs](#-troubleshooting--faqs)
-15. [License & Acknowledgments](#-license--acknowledgments)
+9. [Step-by-Step Installation & Quickstart](#-step-by-step-installation--quickstart)
+   - [Method A: Zero-Config Local Development (SQLite)](#method-a-zero-config-local-development-fastest-zero-dependencies)
+   - [Method B: Full-Stack Docker Compose (PostgreSQL & Redis)](#method-b-full-stack-docker-compose-production-parity)
+10. [Interactive Sandbox & Demo Credentials](#-interactive-sandbox--demo-credentials)
+11. [Testing & Quality Assurance](#-testing--quality-assurance)
+12. [Security, Hardening & Compliance](#-security-hardening--compliance)
+13. [Troubleshooting & FAQs](#-troubleshooting--faqs)
+14. [License & Acknowledgments](#-license--acknowledgments)
 
 ---
 
@@ -435,49 +434,6 @@ frontend/src/app/
     ├── attendance/page.tsx            # Timecard punch clock, daily logs, work hour summaries
     ├── reports/page.tsx               # Headcount distributions, hiring velocity, attrition
     └── settings/page.tsx              # Department hierarchy & system compliance configuration
-```
-
----
-
-## ⚙️ Configuration & Environment Variables
-
-### 1. Backend (`backend/.env`)
-
-```ini
-# Application Port
-PORT=3000
-
-# Database Connection (Default: SQLite for zero-config development)
-DATABASE_URL="file:./dev.db"
-
-# For PostgreSQL in Docker / Production:
-# DATABASE_URL="postgresql://postgres:postgrespassword@localhost:5432/hireflow_ai?schema=public"
-
-# Authentication Security
-JWT_SECRET="super-secret-hireflow-key-change-in-prod-2026"
-JWT_EXPIRES_IN="7d"
-
-# Microservices Communication
-AI_SERVICE_URL="http://localhost:8000"
-
-# Redis Cache (Optional for dev, enabled in docker-compose)
-REDIS_HOST="localhost"
-REDIS_PORT=6379
-```
-
-### 2. Frontend (`frontend/.env.local`)
-
-```ini
-# Core Backend API Base URL
-NEXT_PUBLIC_API_URL="http://localhost:3000/api"
-```
-
-### 3. AI Microservice (`ai-service/.env`)
-
-```ini
-PORT=8000
-HOST="0.0.0.0"
-DEBUG=True
 ```
 
 ---
