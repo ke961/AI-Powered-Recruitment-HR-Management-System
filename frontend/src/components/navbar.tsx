@@ -193,12 +193,12 @@ export function Navbar() {
             {/* User Profile or Login */}
             {user ? (
               <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-                <div className="hidden sm:block text-right">
-                  <div className="text-xs font-semibold text-slate-800">
+                <Link href="/dashboard/profile" className="hidden sm:block text-right group">
+                  <div className="text-xs font-semibold text-slate-800 group-hover:text-brand-600 transition">
                     {user.firstName} {user.lastName}
                   </div>
                   <div className="text-[10px] text-slate-500 capitalize">{user.role.toLowerCase().replace('_', ' ')}</div>
-                </div>
+                </Link>
                 <button
                   onClick={logout}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
