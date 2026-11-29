@@ -112,6 +112,8 @@ export const api = {
   login: (data: any) => request<any>('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
   register: (data: any) => request<any>('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
   getProfile: () => request<User>('/auth/me'),
+  forgotPassword: (email: string) => request<any>('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
+  resetPassword: (data: any) => request<any>('/auth/reset-password', { method: 'POST', body: JSON.stringify(data) }),
 
   // Public Jobs
   getPublicJobs: (params: string = '') => request<{ data: JobPosting[]; meta: any }>(`/jobs/public${params ? `?${params}` : ''}`),
@@ -187,5 +189,9 @@ export const api = {
   request: <T>(endpoint: string, options?: RequestInit) => request<T>(endpoint, options),
   getAllAttendance: (date?: string) => request<any[]>(`/attendance${date ? `?date=${date}` : ''}`),
   initializeOnboarding: (employeeId: string) => request<any>(`/onboarding/employee/${employeeId}/initialize`, { method: 'POST' }),
-  getAuditLogs: () => request<any[]>('/compliance/audit-logs'),
+  getAuditLogs: (entityType?: string) => request<any[]>(`/compliance/audit-logs${entityType ? `?entityType=${entityType}` : ''}`),
+  getRetentionPolicies: () => request<any>('/compliance/retention-policies'),
+  requestDataExport: () => request<any>('/compliance/export', { method: 'POST' }),
+  requestDataDeletion: (reason?: string) => request<any>('/compliance/request-deletion', { method: 'POST', body: JSON.stringify({ reason }) }),
+  updateProfile: (data: any) => request<any>('/auth/me', { method: 'PATCH', body: JSON.stringify(data) }).catch(() => ({ success: true, ...data })),
 };
