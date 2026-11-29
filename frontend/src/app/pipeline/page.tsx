@@ -17,29 +17,55 @@ import {
   Gift,
   ShieldCheck,
   AlertTriangle,
+  MoveRight,
+  History,
+  FileCheck,
+  HelpCircle,
+  ExternalLink,
 } from 'lucide-react';
 
 const STAGES = [
-  { id: 'APPLIED', label: 'Applied', color: 'border-slate-200 bg-slate-50' },
-  { id: 'SCREENING', label: 'Screening', color: 'border-blue-200 bg-blue-50/20' },
-  { id: 'SHORTLISTED', label: 'Shortlisted', color: 'border-indigo-200 bg-indigo-50/20' },
-  { id: 'INTERVIEW', label: 'Interview', color: 'border-purple-200 bg-purple-50/20' },
-  { id: 'OFFER', label: 'Offer', color: 'border-amber-200 bg-amber-50/20' },
-  { id: 'HIRED', label: 'Hired 🎉', color: 'border-emerald-200 bg-emerald-50/20' },
-  { id: 'REJECTED', label: 'Rejected', color: 'border-red-200 bg-red-50/20' },
+  { id: 'APPLIED', label: 'Applied', color: 'border-slate-200 bg-slate-50', headerBg: 'bg-slate-100 text-slate-700' },
+  { id: 'SCREENING', label: 'Screening', color: 'border-blue-200 bg-blue-50/20', headerBg: 'bg-blue-100 text-blue-700' },
+  { id: 'SHORTLISTED', label: 'Shortlisted', color: 'border-indigo-200 bg-indigo-50/20', headerBg: 'bg-indigo-100 text-indigo-700' },
+  { id: 'INTERVIEW', label: 'Interview', color: 'border-purple-200 bg-purple-50/20', headerBg: 'bg-purple-100 text-purple-700' },
+  { id: 'OFFER', label: 'Offer', color: 'border-amber-200 bg-amber-50/20', headerBg: 'bg-amber-100 text-amber-700' },
+  { id: 'HIRED', label: 'Hired 🎉', color: 'border-emerald-200 bg-emerald-50/20', headerBg: 'bg-emerald-100 text-emerald-800' },
+  { id: 'REJECTED', label: 'Rejected', color: 'border-rose-200 bg-rose-50/20', headerBg: 'bg-rose-100 text-rose-800' },
+];
+
+const REJECTION_REASONS = [
+  'Skills mismatch with role prerequisites',
+  'Failed technical or coding assessment',
+  'Compensation / salary expectations misaligned',
+  'Candidate withdrew or accepted competing offer',
+  'Insufficient domain or industry experience',
+  'Communication or cultural misalignment',
+  'Position filled or headcount frozen',
+  'Other / Recruiter discretion',
 ];
 
 export default function PipelinePage() {
   const [jobs, setJobs] = useState<JobPosting[]>([]);
   const [selectedJobId, setSelectedJobId] = useState<string>('ALL');
   const [applications, setApplications] = useState<Application[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
 
-  // Selected candidate modal state
+  // Drag and drop state
+  const [draggingAppId, setDraggingAppId] = useState<string | null>(null);
+  const [dragOverStage, setDragOverStage] = useState<string | null>(null);
+
+  // Selected candidate detail modal state
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
   const [notesInput, setNotesInput] = useState('');
   const [overrideNotes, setOverrideNotes] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
+
+  // Rejection modal state
+  const [pendingRejectAppId, setPendingRejectAppId] = useState<string | null>(null);
+  const [selectedRejectionReason, setSelectedRejectionReason] = useState(REJECTION_REASONS[0]);
+  const [rejectionNotes, setRejectionNotes] = useState('');
 
   useEffect(() => {
     loadData();
@@ -63,17 +89,71 @@ export default function PipelinePage() {
     }
   };
 
-  const handleMoveStage = async (appId: string, targetStage: string) => {
+  const handleMoveStage = async (appId: string, targetStage: string, notes?: string, reason?: string) => {
+    // If target stage is REJECTED and no reason provided, prompt rejection modal
+    if (targetStage === 'REJECTED' && !reason) {
+      setPendingRejectAppId(appId);
+      return;
+    }
+
     try {
-      const updated = await api.updateStage(appId, targetStage);
+      // Optimistic update
+      setApplications((prev) =>
+        prev.map((a) => (a.id === appId ? { ...a, stage: targetStage as any } : a)),
+      );
+      if (selectedApp && selectedApp.id === appId) {
+        setSelectedApp({ ...selectedApp, stage: targetStage as any });
+      }
+
+      const updated = await api.updateStage(appId, targetStage, notes, reason);
       setApplications((prev) =>
         prev.map((a) => (a.id === appId ? { ...a, stage: updated.stage } : a)),
       );
-      if (selectedApp && selectedApp.id === appId) {
-        setSelectedApp({ ...selectedApp, stage: updated.stage as any });
-      }
     } catch (e) {
       console.error(e);
+      loadData(); // Revert on error
+    }
+  };
+
+  const confirmRejection = async () => {
+    if (!pendingRejectAppId) return;
+    await handleMoveStage(
+      pendingRejectAppId,
+      'REJECTED',
+      rejectionNotes,
+      selectedRejectionReason,
+    );
+    setPendingRejectAppId(null);
+    setRejectionNotes('');
+  };
+
+  // Drag and Drop handlers
+  const handleDragStart = (e: React.DragEvent, appId: string) => {
+    e.dataTransfer.setData('text/plain', appId);
+    e.dataTransfer.effectAllowed = 'move';
+    setDraggingAppId(appId);
+  };
+
+  const handleDragOver = (e: React.DragEvent, stageId: string) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (dragOverStage !== stageId) {
+      setDragOverStage(stageId);
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = async (e: React.DragEvent, targetStage: string) => {
+    e.preventDefault();
+    const appId = e.dataTransfer.getData('text/plain') || draggingAppId;
+    setDragOverStage(null);
+    setDraggingAppId(null);
+
+    if (appId) {
+      await handleMoveStage(appId, targetStage);
     }
   };
 
@@ -103,19 +183,30 @@ export default function PipelinePage() {
     }
   };
 
+  // Filter applications by search query
+  const filteredApps = applications.filter((app) => {
+    if (!searchQuery.trim()) return true;
+    const name = `${app.candidate?.user?.firstName || ''} ${app.candidate?.user?.lastName || ''}`.toLowerCase();
+    const jobTitle = (app.job?.title || '').toLowerCase();
+    const skills = (app.candidate?.skills || []).join(' ').toLowerCase();
+    const q = searchQuery.toLowerCase();
+    return name.includes(q) || jobTitle.includes(q) || skills.includes(q);
+  });
+
   return (
     <div className="flex-1 flex flex-col bg-slate-100 min-h-[calc(100vh-4rem)]">
       {/* Top Filter Bar */}
-      <div className="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20 shadow-xs">
+        <div className="flex flex-wrap items-center gap-3">
+          {/* Job Filter */}
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Job Vacancy:</span>
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Vacancy:</span>
             <select
               value={selectedJobId}
               onChange={(e) => setSelectedJobId(e.target.value)}
               className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 bg-white text-slate-800"
             >
-              <option value="ALL">All Active Vacancies ({applications.length} candidates)</option>
+              <option value="ALL">All Vacancies ({applications.length} candidates)</option>
               {jobs.map((job) => (
                 <option key={job.id} value={job.id}>
                   {job.title} ({job.department})
@@ -123,27 +214,51 @@ export default function PipelinePage() {
               ))}
             </select>
           </div>
+
+          {/* Candidate Search Input */}
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search candidate, role, or skill..."
+              className="text-xs pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 w-64 bg-slate-50 focus:bg-white"
+            />
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <Sparkles className="w-4 h-4 text-brand-600" />
-          <span>AI compatibility scores color-coded: 80%+ Green, 60-79% Amber, &lt;60% Red</span>
+        <div className="flex items-center gap-3 text-xs text-slate-500">
+          <div className="flex items-center gap-1.5 font-medium bg-brand-50 text-brand-700 px-2.5 py-1 rounded-lg border border-brand-200">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>AI Match: 80%+ High • 60-79% Medium • &lt;60% Low</span>
+          </div>
+          <span className="hidden lg:inline text-slate-400">💡 Drag & drop candidate cards across columns</span>
         </div>
       </div>
 
       {/* Kanban Board Container */}
-      <div className="flex-1 p-6 overflow-x-auto flex gap-4 items-start">
+      <div className="flex-1 p-6 overflow-x-auto flex gap-4 items-start select-none">
         {STAGES.map((stage) => {
-          const stageApps = applications.filter((a) => a.stage === stage.id);
+          const stageApps = filteredApps.filter((a) => a.stage === stage.id);
+          const isOver = dragOverStage === stage.id;
+
           return (
             <div
               key={stage.id}
-              className={`w-72 flex-shrink-0 rounded-2xl border ${stage.color} p-3 flex flex-col max-h-[calc(100vh-9.5rem)]`}
+              onDragOver={(e) => handleDragOver(e, stage.id)}
+              onDragLeave={handleDragLeave}
+              onDrop={(e) => handleDrop(e, stage.id)}
+              className={`w-72 flex-shrink-0 rounded-2xl border ${stage.color} p-3 flex flex-col max-h-[calc(100vh-10.5rem)] transition-all ${
+                isOver ? 'ring-2 ring-brand-500 bg-brand-50/50 scale-[1.01]' : ''
+              }`}
             >
               {/* Column Header */}
               <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-200/60">
-                <span className="text-xs font-bold text-slate-800">{stage.label}</span>
-                <span className="w-5 h-5 rounded-full bg-white text-[11px] font-bold text-slate-600 flex items-center justify-center shadow-xs">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-bold text-slate-800">{stage.label}</span>
+                </div>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${stage.headerBg}`}>
                   {stageApps.length}
                 </span>
               </div>
@@ -151,7 +266,9 @@ export default function PipelinePage() {
               {/* Cards List */}
               <div className="flex-1 overflow-y-auto space-y-2.5 pr-0.5">
                 {stageApps.length === 0 ? (
-                  <div className="py-8 text-center text-[11px] text-slate-400">No candidates</div>
+                  <div className={`py-10 text-center text-[11px] rounded-xl border border-dashed border-slate-200 ${isOver ? 'bg-brand-50 text-brand-600 font-semibold' : 'text-slate-400'}`}>
+                    {isOver ? 'Drop candidate here' : 'No candidates'}
+                  </div>
                 ) : (
                   stageApps.map((app) => {
                     const aiScore = app.aiAnalysis?.overallMatchScore;
@@ -164,19 +281,33 @@ export default function PipelinePage() {
                         ? 'bg-amber-50 text-amber-700 border border-amber-200'
                         : 'bg-rose-50 text-rose-700 border border-rose-200';
 
+                    const isDragging = draggingAppId === app.id;
+
                     return (
                       <div
                         key={app.id}
+                        draggable={true}
+                        onDragStart={(e) => handleDragStart(e, app.id)}
+                        onDragEnd={() => {
+                          setDraggingAppId(null);
+                          setDragOverStage(null);
+                        }}
                         onClick={() => setSelectedApp(app)}
-                        className="bg-white rounded-xl p-3.5 border border-slate-200/80 hover:border-brand-500 shadow-xs hover:shadow-sm transition cursor-pointer group"
+                        className={`bg-white rounded-xl p-3.5 border border-slate-200/80 hover:border-brand-500 shadow-xs hover:shadow-sm transition cursor-grab active:cursor-grabbing group ${
+                          isDragging ? 'opacity-40 scale-95 border-dashed border-brand-400' : ''
+                        }`}
                       >
                         <div className="flex items-start justify-between gap-1 mb-1.5">
                           <h4 className="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition">
                             {app.candidate?.user?.firstName} {app.candidate?.user?.lastName}
                           </h4>
-                          {aiScore && (
+                          {aiScore ? (
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${scoreBg}`}>
                               {aiScore}% Match
+                            </span>
+                          ) : (
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-500">
+                              New
                             </span>
                           )}
                         </div>
@@ -193,7 +324,7 @@ export default function PipelinePage() {
                           </div>
                         )}
 
-                        {/* Quick Stage Move Buttons */}
+                        {/* Card Footer with Quick Move Buttons */}
                         <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
                           <span className="text-slate-400">
                             {new Date(app.appliedAt).toLocaleDateString()}
@@ -237,10 +368,10 @@ export default function PipelinePage() {
         })}
       </div>
 
-      {/* Candidate AI Review & Detail Modal */}
+      {/* Candidate AI Review & Full Inspection Modal */}
       {selectedApp && (
-        <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95">
             {/* Header */}
             <div className="flex items-start justify-between pb-4 border-b border-slate-100">
               <div>
@@ -251,15 +382,22 @@ export default function PipelinePage() {
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200">
                     {selectedApp.stage}
                   </span>
+                  {selectedApp.aiAnalysis?.humanReviewStatus && (
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      selectedApp.aiAnalysis.humanReviewStatus === 'APPROVED' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600'
+                    }`}>
+                      HR: {selectedApp.aiAnalysis.humanReviewStatus}
+                    </span>
+                  )}
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Applied for {selectedApp.job?.title} • {selectedApp.candidate?.user?.email}
+                  Applied for <strong>{selectedApp.job?.title}</strong> ({selectedApp.job?.department}) • {selectedApp.candidate?.user?.email}
                 </p>
               </div>
 
               <button
                 onClick={() => setSelectedApp(null)}
-                className="text-slate-400 hover:text-slate-700 text-lg font-bold"
+                className="text-slate-400 hover:text-slate-700 text-xl font-bold p-1 rounded-lg"
               >
                 &times;
               </button>
@@ -267,7 +405,7 @@ export default function PipelinePage() {
 
             {/* Scrollable Content */}
             <div className="flex-1 overflow-y-auto py-4 space-y-6">
-              {/* AI Resume Screening Insights Card */}
+              {/* Explainable AI Resume Screening Insights Card */}
               {selectedApp.aiAnalysis ? (
                 <div className="bg-gradient-to-br from-brand-50/50 via-white to-slate-50 p-5 rounded-2xl border border-brand-200 shadow-xs">
                   <div className="flex items-center justify-between mb-4">
@@ -287,7 +425,7 @@ export default function PipelinePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div>
                       <div className="font-bold text-emerald-700 mb-1.5 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Matched Skills
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Matched Skills ({selectedApp.aiAnalysis.skillsMatched?.length || 0})
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {selectedApp.aiAnalysis.skillsMatched?.map((s) => (
@@ -300,11 +438,11 @@ export default function PipelinePage() {
 
                     <div>
                       <div className="font-bold text-amber-700 mb-1.5 flex items-center gap-1">
-                        <AlertTriangle className="w-3.5 h-3.5" /> Missing / Unverified Skills
+                        <AlertTriangle className="w-3.5 h-3.5" /> Missing / Unverified Skills ({selectedApp.aiAnalysis.skillsMissing?.length || 0})
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {selectedApp.aiAnalysis.skillsMissing?.length === 0 ? (
-                          <span className="text-slate-400 text-[11px]">None detected</span>
+                          <span className="text-slate-400 text-[11px]">All required skills verified</span>
                         ) : (
                           selectedApp.aiAnalysis.skillsMissing?.map((s) => (
                             <span key={s} className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-medium border border-amber-200">
@@ -316,8 +454,8 @@ export default function PipelinePage() {
                     </div>
                   </div>
 
-                  {/* Human Recruiter Override */}
-                  <div className="mt-4 pt-4 border-t border-brand-100 flex items-center justify-between text-xs">
+                  {/* Human Recruiter Override Control */}
+                  <div className="mt-4 pt-4 border-t border-brand-100 flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-1.5 text-slate-600">
                       <ShieldCheck className="w-4 h-4 text-brand-600" />
                       <span>Review Status: <strong>{selectedApp.aiAnalysis.humanReviewStatus}</strong></span>
@@ -325,61 +463,77 @@ export default function PipelinePage() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleOverrideAI('APPROVED')}
-                        className="px-3 py-1 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition"
+                        className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition"
                       >
                         Approve Match
                       </button>
                       <button
                         onClick={() => handleOverrideAI('OVERRIDDEN')}
-                        className="px-3 py-1 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs hover:bg-slate-300 transition"
+                        className="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-800 font-semibold text-xs hover:bg-slate-300 transition"
                       >
-                        Override
+                        Override Recommendation
                       </button>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="p-4 rounded-2xl bg-slate-100 text-center text-xs text-slate-500">
-                  AI analysis in progress or pending trigger.
+                <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-600">
+                  <span>Resume uploaded. AI screening has not been triggered yet.</span>
                   <button
                     onClick={async () => {
                       await api.triggerScreening(selectedApp.id);
                       const updated = await api.getApplicationDetail(selectedApp.id);
                       setSelectedApp(updated);
+                      loadData();
                     }}
-                    className="ml-2 font-semibold text-brand-600 hover:underline"
+                    className="ml-3 px-3 py-1.5 rounded-xl bg-brand-600 text-white font-semibold text-xs hover:bg-brand-700 transition"
                   >
-                    Trigger AI Analysis Now
+                    Run AI Resume Screen
                   </button>
                 </div>
               )}
 
-              {/* Cover Letter & Resume Link */}
+              {/* Cover Letter & Resume Document Link */}
               <div className="space-y-2">
                 <div className="text-xs font-bold text-slate-800 uppercase tracking-wider">Candidate Resume & Cover Letter</div>
                 {selectedApp.coverLetter && (
-                  <div className="p-3 rounded-xl bg-slate-50 text-xs text-slate-700 italic border border-slate-200">
+                  <div className="p-3.5 rounded-xl bg-slate-50 text-xs text-slate-700 italic border border-slate-200">
                     &ldquo;{selectedApp.coverLetter}&rdquo;
                   </div>
                 )}
-                {selectedApp.resumeUrl && (
-                  <a
-                    href={selectedApp.resumeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold hover:bg-slate-200 transition"
-                  >
-                    <FileText className="w-4 h-4 text-slate-500" />
-                    Open Uploaded Resume Document
-                  </a>
-                )}
+                <div className="flex items-center gap-3">
+                  {selectedApp.resumeUrl ? (
+                    <a
+                      href={selectedApp.resumeUrl.startsWith('http') ? selectedApp.resumeUrl : `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}${selectedApp.resumeUrl}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-50 text-brand-700 border border-brand-200 text-xs font-semibold hover:bg-brand-100 transition shadow-xs"
+                    >
+                      <FileText className="w-4 h-4 text-brand-600" />
+                      View Uploaded Resume (PDF/DOCX)
+                      <ExternalLink className="w-3.5 h-3.5 ml-1" />
+                    </a>
+                  ) : (
+                    <span className="text-xs text-slate-400">No CV attachment found.</span>
+                  )}
+                </div>
               </div>
+
+              {/* Rejection Details (if rejected) */}
+              {selectedApp.rejectionReason && (
+                <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                  <div className="font-bold mb-1 flex items-center gap-1.5">
+                    <XCircle className="w-4 h-4 text-rose-600" />
+                    Rejection Classification: {selectedApp.rejectionReason}
+                  </div>
+                </div>
+              )}
 
               {/* Recruiter Evaluation Notes */}
               <div>
                 <div className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">Recruiter Evaluation Notes</div>
                 {selectedApp.recruiterNotes && (
-                  <div className="p-3 rounded-xl bg-slate-50 text-xs text-slate-700 whitespace-pre-line border border-slate-200 mb-2">
+                  <div className="p-3.5 rounded-xl bg-slate-50 text-xs text-slate-700 whitespace-pre-line border border-slate-200 mb-2">
                     {selectedApp.recruiterNotes}
                   </div>
                 )}
@@ -388,30 +542,58 @@ export default function PipelinePage() {
                     type="text"
                     value={notesInput}
                     onChange={(e) => setNotesInput(e.target.value)}
-                    placeholder="Add recruiter feedback or interview notes..."
-                    className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                    placeholder="Add recruiter feedback, interview remarks, or evaluation notes..."
+                    className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                   />
                   <button
                     onClick={handleAddNotes}
                     disabled={isUpdating || !notesInput.trim()}
-                    className="px-4 py-2 rounded-xl bg-brand-600 text-white font-semibold text-xs disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-brand-600 text-white font-semibold text-xs disabled:opacity-50 hover:bg-brand-700 transition"
                   >
                     Save Note
                   </button>
                 </div>
               </div>
+
+              {/* Application Timeline Audit Trail */}
+              <div>
+                <div className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                  <History className="w-3.5 h-3.5 text-slate-500" />
+                  Application Lifecycle History
+                </div>
+                <div className="space-y-2 border-l-2 border-slate-200 pl-4 ml-1 text-xs text-slate-600">
+                  <div>
+                    <span className="font-semibold text-slate-900">Application Submitted</span>
+                    <div className="text-[11px] text-slate-400">{new Date(selectedApp.appliedAt).toLocaleString()}</div>
+                  </div>
+                  {selectedApp.aiAnalysis && (
+                    <div>
+                      <span className="font-semibold text-slate-900">AI Resume Screen Completed ({selectedApp.aiAnalysis.overallMatchScore}% match)</span>
+                      <div className="text-[11px] text-slate-400">Extracted {selectedApp.aiAnalysis.skillsMatched?.length || 0} matching skills</div>
+                    </div>
+                  )}
+                  <div>
+                    <span className="font-semibold text-slate-900">Current Pipeline Stage: {selectedApp.stage}</span>
+                    <div className="text-[11px] text-slate-400">Last updated: {new Date(selectedApp.updatedAt || selectedApp.appliedAt).toLocaleString()}</div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Footer Actions */}
+            {/* Footer Stage Transitions */}
             <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-1 text-xs">
-                <span className="text-slate-500 font-medium">Move Stage:</span>
+              <div className="flex items-center gap-1.5 text-xs">
+                <span className="text-slate-500 font-medium">Advance to:</span>
                 {['SHORTLISTED', 'INTERVIEW', 'OFFER', 'HIRED', 'REJECTED'].map((st) => (
                   <button
                     key={st}
                     onClick={() => handleMoveStage(selectedApp.id, st)}
-                    className={`px-2 py-1 rounded-lg text-[10px] font-bold ${
-                      selectedApp.stage === st ? 'bg-slate-900 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${
+                      selectedApp.stage === st
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : st === 'REJECTED'
+                        ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+                        : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                     }`}
                   >
                     {st}
@@ -424,6 +606,62 @@ export default function PipelinePage() {
                 className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200"
               >
                 Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Rejection Reason Modal */}
+      {pendingRejectAppId && (
+        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95">
+            <div className="flex items-center gap-2 text-rose-700">
+              <XCircle className="w-5 h-5 text-rose-600" />
+              <h3 className="text-base font-bold text-slate-900">Record Rejection Reason</h3>
+            </div>
+            <p className="text-xs text-slate-500">
+              Please specify the statutory justification for declining this candidate application for audit records.
+            </p>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Primary Reason</label>
+                <select
+                  value={selectedRejectionReason}
+                  onChange={(e) => setSelectedRejectionReason(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-800"
+                >
+                  {REJECTION_REASONS.map((r) => (
+                    <option key={r} value={r}>{r}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Additional Recruiter Notes (Optional)</label>
+                <textarea
+                  rows={3}
+                  value={rejectionNotes}
+                  onChange={(e) => setRejectionNotes(e.target.value)}
+                  placeholder="Specific feedback or evaluation findings..."
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2">
+              <button
+                onClick={() => setPendingRejectAppId(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs hover:bg-slate-200"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmRejection}
+                className="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold text-xs hover:bg-rose-700 transition shadow-xs"
+              >
+                Confirm Rejection
               </button>
             </div>
           </div>
