@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { CreateLeaveRequestDto, ReviewLeaveRequestDto } from './dto/create-leave.dto.js';
+import { CreateLeaveRequestDto } from './dto/create-leave-request.dto.js';
+import { ReviewLeaveRequestDto } from './dto/review-leave-request.dto.js';
 
 @Injectable()
 export class LeavesService {
