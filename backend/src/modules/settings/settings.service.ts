@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { CreateDepartmentDto, UpdateCompanySettingsDto } from './dto/settings.dto.js';
+import { CreateDepartmentDto } from './dto/create-department.dto.js';
+import { UpdateCompanySettingsDto } from './dto/update-company-settings.dto.js';
 
 @Injectable()
 export class SettingsService {
