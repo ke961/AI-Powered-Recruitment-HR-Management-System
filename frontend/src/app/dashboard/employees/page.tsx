@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
+import { CardGridSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
-import { Users, Mail, MapPin, Building, ShieldCheck } from 'lucide-react';
+import { Users, Mail, Building } from 'lucide-react';
 
 export default function EmployeesPage() {
   const [employees, setEmployees] = useState<any[]>([]);
@@ -17,7 +18,7 @@ export default function EmployeesPage() {
   }, []);
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row bg-slate-50">
+    <div className="flex-1 flex flex-col md:flex-row bg-slate-50 min-h-[calc(100vh-4rem)]">
       <DashboardSidebar />
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl">
@@ -29,9 +30,9 @@ export default function EmployeesPage() {
         </div>
 
         {loading ? (
-          <div className="text-center py-20 text-xs text-slate-400">Loading directory...</div>
+          <CardGridSkeleton count={6} />
         ) : employees.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200">
+          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 animate-fade-in">
             <Users className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <div className="text-base font-bold text-slate-800">No employees registered yet</div>
             <p className="text-xs text-slate-500 mt-1">
@@ -39,9 +40,9 @@ export default function EmployeesPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
             {employees.map((emp) => (
-              <div key={emp.id} className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between">
+              <div key={emp.id} className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between card-hover">
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">
