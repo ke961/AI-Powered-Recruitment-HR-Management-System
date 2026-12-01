@@ -1,13 +1,5 @@
-import {
-  IsDateString,
-  IsEnum,
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsDateString, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { OfferStatus } from '../../../common/enums/index.js';
 
 export class CreateOfferDto {
   @ApiProperty({ example: 'app-uuid-here' })
@@ -41,21 +33,4 @@ export class CreateOfferDto {
   @IsOptional()
   @IsString()
   offerLetterUrl?: string;
-}
-
-export class UpdateOfferStatusDto {
-  @ApiProperty({ enum: OfferStatus, example: OfferStatus.APPROVED })
-  @IsEnum(OfferStatus)
-  status: OfferStatus;
-}
-
-export class CandidateOfferResponseDto {
-  @ApiProperty({ enum: ['ACCEPTED', 'DECLINED'], example: 'ACCEPTED' })
-  @IsString()
-  decision: 'ACCEPTED' | 'DECLINED';
-
-  @ApiPropertyOptional({ example: 'Thank you for the opportunity! Excited to join.' })
-  @IsOptional()
-  @IsString()
-  comments?: string;
 }
