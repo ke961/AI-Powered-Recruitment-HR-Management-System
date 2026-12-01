@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
+import { DashboardSkeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
 import {
   Briefcase,
@@ -10,15 +11,8 @@ import {
   Clock,
   TrendingUp,
   KanbanSquare,
-  Sparkles,
-  ArrowRight,
   Activity,
   Award,
-  CheckCircle2,
-  Calendar,
-  Layers,
-  ChevronRight,
-  ShieldCheck,
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -51,7 +45,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/pipeline"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 text-white font-semibold text-xs hover:bg-brand-700 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 text-white font-semibold text-xs hover:bg-brand-700 transition shadow-sm btn-press"
             >
               <KanbanSquare className="w-4 h-4" />
               Open Kanban Pipeline
@@ -60,12 +54,12 @@ export default function DashboardPage() {
         </div>
 
         {loading ? (
-          <div className="py-20 text-center text-xs text-slate-400">Loading analytics...</div>
+          <DashboardSkeleton />
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-8 animate-fade-in">
             {/* KPI Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between card-hover">
                 <div>
                   <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Vacancies</div>
                   <div className="text-2xl font-extrabold text-slate-900 mt-1">
@@ -80,7 +74,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between card-hover">
                 <div>
                   <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Applications</div>
                   <div className="text-2xl font-extrabold text-slate-900 mt-1">
@@ -95,7 +89,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between card-hover">
                 <div>
                   <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Avg Time-to-Hire</div>
                   <div className="text-2xl font-extrabold text-slate-900 mt-1">
@@ -110,7 +104,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-center justify-between card-hover">
                 <div>
                   <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Hiring Success Rate</div>
                   <div className="text-2xl font-extrabold text-slate-900 mt-1">
@@ -128,7 +122,6 @@ export default function DashboardPage() {
 
             {/* Funnel Visualization & Vacancy Status */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Funnel Velocity (2 cols) */}
               <div className="lg:col-span-2 bg-white p-6 rounded-3xl border border-slate-200 shadow-xs">
                 <div className="flex items-center justify-between mb-6">
                   <div>
@@ -162,11 +155,11 @@ export default function DashboardPage() {
                         : 'bg-slate-400';
 
                     return (
-                      <div key={item.stage} className="flex items-center gap-4 text-xs">
+                      <div key={item.stage} className="flex items-center gap-4 text-xs group">
                         <div className="w-28 font-semibold text-slate-700 truncate">{item.stage}</div>
                         <div className="flex-1 bg-slate-100 rounded-full h-3 overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${stageColor} transition-all duration-500`}
+                            className={`h-full rounded-full ${stageColor} transition-all duration-700 ease-out`}
                             style={{ width: `${Math.max(percent, item.count > 0 ? 8 : 0)}%` }}
                           />
                         </div>
@@ -177,14 +170,13 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Vacancy Status Breakdown (1 col) */}
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs flex flex-col justify-between">
                 <div>
                   <h3 className="text-base font-bold text-slate-900 mb-1">Vacancy Status</h3>
                   <p className="text-xs text-slate-500 mb-6">Distribution of open requisitions</p>
 
-                  <div className="space-y-4 text-xs">
-                    <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                  <div className="space-y-3.5 text-xs">
+                    <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between transition hover:bg-emerald-100/60">
                       <div className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                         <span className="font-bold text-emerald-900">Published Vacancies</span>
@@ -194,7 +186,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+                    <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between transition hover:bg-amber-100/60">
                       <div className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
                         <span className="font-bold text-amber-900">Draft Postings</span>
@@ -204,7 +196,7 @@ export default function DashboardPage() {
                       </span>
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between transition hover:bg-slate-100/80">
                       <div className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
                         <span className="font-bold text-slate-700">Closed Positions</span>
@@ -218,7 +210,7 @@ export default function DashboardPage() {
 
                 <Link
                   href="/dashboard/jobs"
-                  className="mt-6 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs text-center transition"
+                  className="mt-6 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs text-center transition btn-press"
                 >
                   Manage All Requisitions &rarr;
                 </Link>
@@ -250,7 +242,7 @@ export default function DashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700">
-                    <tr className="hover:bg-slate-50/60">
+                    <tr className="hover:bg-slate-50/60 transition">
                       <td className="px-4 py-3.5 font-bold text-slate-900 flex items-center gap-2">
                         <div className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs">
                           RK
@@ -266,7 +258,7 @@ export default function DashboardPage() {
                       <td className="px-4 py-3.5 font-extrabold text-brand-600">3 hires</td>
                       <td className="px-4 py-3.5 text-right font-bold text-amber-600">★ 4.9</td>
                     </tr>
-                    <tr className="hover:bg-slate-50/60">
+                    <tr className="hover:bg-slate-50/60 transition">
                       <td className="px-4 py-3.5 font-bold text-slate-900 flex items-center gap-2">
                         <div className="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs">
                           MP
