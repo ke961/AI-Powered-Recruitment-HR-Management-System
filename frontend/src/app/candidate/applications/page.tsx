@@ -4,12 +4,13 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useConfirm, useToast } from '@/context/toast-context';
+import { AuthGuard } from '@/components/auth-guard';
 import { ListSkeleton } from '@/components/ui/skeleton';
 import { ApplicationCard } from '@/components/candidate/application-card';
 import type { Application } from '@/types';
 import { Briefcase } from 'lucide-react';
 
-export default function CandidateApplicationsPage() {
+function CandidateApplicationsContent() {
   const toast = useToast();
   const confirm = useConfirm();
   const [applications, setApplications] = useState<Application[]>([]);
@@ -54,7 +55,7 @@ export default function CandidateApplicationsPage() {
     try {
       await api.respondToOffer(offerId, decision, notes);
       toast.success(
-        decision === 'ACCEPTED' ? 'Congratulations! Offer Accepted 🎉' : 'Offer Declined',
+        decision === 'ACCEPTED' ? 'Offer Accepted' : 'Offer Declined',
         decision === 'ACCEPTED'
           ? 'Your onboarding profile will be prepared shortly.'
           : 'Your response has been shared with the hiring team.',
@@ -70,7 +71,7 @@ export default function CandidateApplicationsPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">My Job Applications</h1>
+            <h1 className="text-2xl font-bold text-slate-950 tracking-tight">My Job Applications</h1>
             <p className="text-xs text-slate-500 mt-1">
               Track your application statuses, scheduled interviews, and incoming job offers.
             </p>
@@ -78,9 +79,9 @@ export default function CandidateApplicationsPage() {
 
           <Link
             href="/jobs"
-            className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition shadow-sm btn-press"
+            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shadow-sm btn-press"
           >
-            Browse More Jobs
+            Browse Open Positions
           </Link>
         </div>
 
@@ -95,7 +96,7 @@ export default function CandidateApplicationsPage() {
             </p>
             <Link
               href="/jobs"
-              className="mt-4 inline-block px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition btn-press"
+              className="mt-4 inline-block px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition btn-press"
             >
               Explore Vacancies
             </Link>
@@ -114,5 +115,13 @@ export default function CandidateApplicationsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function CandidateApplicationsPage() {
+  return (
+    <AuthGuard allowedRoles={['CANDIDATE', 'ADMIN']}>
+      <CandidateApplicationsContent />
+    </AuthGuard>
   );
 }
