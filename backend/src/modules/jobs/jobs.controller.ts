@@ -13,7 +13,8 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { JobsService } from './jobs.service.js';
 import { CreateJobDto } from './dto/create-job.dto.js';
-import { JobQueryDto, UpdateJobDto } from './dto/update-job.dto.js';
+import { UpdateJobDto } from './dto/update-job.dto.js';
+import { JobQueryDto } from './dto/job-query.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
