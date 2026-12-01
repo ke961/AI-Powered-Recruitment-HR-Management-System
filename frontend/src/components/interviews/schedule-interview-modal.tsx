@@ -61,11 +61,11 @@ export function ScheduleInterviewModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Schedule Interview Round" maxWidth="lg">
       <form onSubmit={handleSchedule} className="space-y-4 text-xs">
         <div>
-          <label className="font-bold text-slate-700 block mb-1">Select Candidate Application</label>
+          <label className="font-bold text-slate-300 block mb-1">Select Candidate Application</label>
           <select
             value={selectedAppId}
             onChange={(e) => setSelectedAppId(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-800"
+            className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100"
             required
           >
             {applications.map((app) => (
@@ -78,11 +78,11 @@ export function ScheduleInterviewModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Interview Type</label>
+            <label className="font-bold text-slate-300 block mb-1">Interview Type</label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-800"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100"
             >
               <option value="SCREENING">Initial Screening</option>
               <option value="TECHNICAL">Technical Assessment</option>
@@ -91,36 +91,36 @@ export function ScheduleInterviewModal({
             </select>
           </div>
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Date & Time</label>
+            <label className="font-bold text-slate-300 block mb-1">Date &amp; Time</label>
             <input
               type="datetime-local"
               value={scheduledAt}
               onChange={(e) => setScheduledAt(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100"
               required
             />
           </div>
         </div>
 
         <div>
-          <label className="font-bold text-slate-700 block mb-1">Virtual Meeting Link (Google Meet / Zoom)</label>
+          <label className="font-bold text-slate-300 block mb-1">Virtual Meeting Link (Google Meet / Zoom)</label>
           <input
             type="url"
             value={meetingLink}
             onChange={(e) => setMeetingLink(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+            className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100"
             required
           />
         </div>
 
         <div>
-          <label className="font-bold text-slate-700 block mb-1">Interviewer Preparation Notes</label>
+          <label className="font-bold text-slate-300 block mb-1">Interviewer Preparation Notes</label>
           <textarea
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Focus areas: System design, concurrency, culture alignment..."
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+            className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100 placeholder:text-slate-500"
           />
         </div>
 
@@ -128,17 +128,17 @@ export function ScheduleInterviewModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold transition btn-press"
+            className="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold hover:bg-slate-700 transition btn-press"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-xs inline-flex items-center gap-1.5 transition btn-press disabled:opacity-50"
+            className="px-4 py-2 rounded-xl btn-shimmer font-semibold inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
           >
             {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            Confirm & Dispatch Invite
+            Confirm &amp; Dispatch Invite
           </button>
         </div>
       </form>
