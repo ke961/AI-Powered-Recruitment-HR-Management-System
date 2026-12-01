@@ -2,21 +2,28 @@
 
 import React, { useState, useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
+import { TableSkeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/context/toast-context';
 import { api } from '@/lib/api';
-import { Clock, CheckCircle2, AlertCircle, LogIn, LogOut } from 'lucide-react';
+import { Clock, LogIn, LogOut, Loader2 } from 'lucide-react';
 
 export default function AttendancePage() {
+  const toast = useToast();
   const [todayRecord, setTodayRecord] = useState<any | null>(null);
   const [records, setRecords] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState<'IN' | 'OUT' | null>(null);
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
-    loadAttendance();
+    loadAttendance(true);
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
   }, []);
 
-  const loadAttendance = async () => {
-    setLoading(true);
+  const loadAttendance = async (showSkeleton = false) => {
+    if (showSkeleton) setLoading(true);
     try {
       const [today, list] = await Promise.all([
         api.getTodayAttendance().catch(() => null),
@@ -30,39 +37,51 @@ export default function AttendancePage() {
   };
 
   const handleCheckIn = async () => {
-    setActionMsg(null);
+    setSubmitting('IN');
     try {
       const rec = await api.checkInAttendance();
       setTodayRecord(rec);
-      setActionMsg(`Checked in at ${new Date(rec.checkIn).toLocaleTimeString()} (${rec.status})`);
-      loadAttendance();
+      toast.success('Checked in!', `Logged at ${new Date(rec.checkIn).toLocaleTimeString()} (${rec.status}).`);
+      loadAttendance(false);
     } catch (err: any) {
-      setActionMsg(err.message || 'Check-in failed');
+      toast.error('Check-in failed', err.message || 'Unable to log check-in.');
+    } finally {
+      setSubmitting(null);
     }
   };
 
   const handleCheckOut = async () => {
-    setActionMsg(null);
+    setSubmitting('OUT');
     try {
       const rec = await api.checkOutAttendance();
       setTodayRecord(rec);
-      setActionMsg(`Checked out at ${new Date(rec.checkOut).toLocaleTimeString()}`);
-      loadAttendance();
+      toast.success('Checked out!', `Work day logged until ${new Date(rec.checkOut).toLocaleTimeString()}.`);
+      loadAttendance(false);
     } catch (err: any) {
-      setActionMsg(err.message || 'Check-out failed');
+      toast.error('Check-out failed', err.message || 'Unable to log check-out.');
+    } finally {
+      setSubmitting(null);
     }
   };
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row bg-slate-50">
+    <div className="flex-1 flex flex-col md:flex-row bg-slate-50 min-h-[calc(100vh-4rem)]">
       <DashboardSidebar />
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Daily Attendance Management</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Real-time daily check-in/out records, late arrival grace period monitoring, and monthly summaries.
-          </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Daily Attendance Management</h1>
+            <p className="text-xs text-slate-500 mt-1">
+              Real-time daily check-in/out records, late arrival grace period monitoring, and monthly summaries.
+            </p>
+          </div>
+          {now && (
+            <div className="px-4 py-2 rounded-2xl bg-white border border-slate-200 shadow-xs text-right">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Live Clock</div>
+              <div className="text-sm font-mono font-bold text-slate-900">{now.toLocaleTimeString()}</div>
+            </div>
+          )}
         </div>
 
         {/* Action card */}
@@ -75,29 +94,32 @@ export default function AttendancePage() {
             <p className="text-xs text-slate-500 mt-1">
               Standard work day starts at 09:00 AM (09:30 AM grace period).
             </p>
-            {actionMsg && (
-              <div className="mt-2 text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg border border-brand-200 inline-block">
-                {actionMsg}
+            {todayRecord?.checkIn && (
+              <div className="mt-2.5 text-xs font-semibold text-brand-700 bg-brand-50 px-3 py-1 rounded-xl border border-brand-200 inline-block">
+                In: {new Date(todayRecord.checkIn).toLocaleTimeString()}
+                {todayRecord.checkOut ? ` • Out: ${new Date(todayRecord.checkOut).toLocaleTimeString()}` : ' • Active Session'}
               </div>
             )}
           </div>
 
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={handleCheckIn}
-              disabled={!!todayRecord?.checkIn}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition disabled:opacity-40"
+              disabled={!!todayRecord?.checkIn || submitting !== null}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition disabled:opacity-40 btn-press"
             >
-              <LogIn className="w-4 h-4" />
+              {submitting === 'IN' ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
               {todayRecord?.checkIn ? 'Already Checked In' : 'Log Daily Check-in'}
             </button>
 
             <button
+              type="button"
               onClick={handleCheckOut}
-              disabled={!todayRecord?.checkIn || !!todayRecord?.checkOut}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs shadow-sm transition disabled:opacity-40"
+              disabled={!todayRecord?.checkIn || !!todayRecord?.checkOut || submitting !== null}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs shadow-sm transition disabled:opacity-40 btn-press"
             >
-              <LogOut className="w-4 h-4" />
+              {submitting === 'OUT' ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
               {todayRecord?.checkOut ? 'Checked Out' : 'Log Check-out'}
             </button>
           </div>
@@ -105,9 +127,9 @@ export default function AttendancePage() {
 
         {/* Company Attendance Log */}
         {loading ? (
-          <div className="text-center py-20 text-xs text-slate-400">Loading attendance...</div>
+          <TableSkeleton rows={5} cols={5} />
         ) : (
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs animate-fade-in">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-900">Today&apos;s Workforce Log</h3>
               <span className="text-xs text-slate-400">{new Date().toDateString()}</span>
