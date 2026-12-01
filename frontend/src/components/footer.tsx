@@ -52,7 +52,7 @@ export function Footer() {
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>Human-in-the-Loop Ethical AI Screening • Audit Logged • RBAC Enforced</span>
           </div>
-          <div>
+          <div suppressHydrationWarning>
             &copy; {new Date().getFullYear()} HireFlow Enterprise Systems. MIT Licensed.
           </div>
         </div>
