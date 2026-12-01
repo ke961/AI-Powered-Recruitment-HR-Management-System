@@ -2,28 +2,22 @@
 
 import React, { useState, useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
+import { ListSkeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/context/toast-context';
 import { api } from '@/lib/api';
 import {
-  Settings,
   Building,
   Sparkles,
   Plus,
-  CheckCircle2,
   ShieldAlert,
-  History,
-  Download,
-  Trash2,
-  FileText,
-  Clock,
-  Layers,
+  Loader2,
 } from 'lucide-react';
 
 export default function SettingsPage() {
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<'GENERAL' | 'DEPARTMENTS' | 'COMPLIANCE'>('GENERAL');
-  const [settings, setSettings] = useState<any | null>(null);
   const [departments, setDepartments] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
-  const [retentionRules, setRetentionRules] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
   // Form states
@@ -33,7 +27,8 @@ export default function SettingsPage() {
   const [companyWebsite, setCompanyWebsite] = useState('https://hireflow.ai');
   const [newDeptName, setNewDeptName] = useState('');
   const [newDeptDesc, setNewDeptDesc] = useState('');
-  const [savedMsg, setSavedMsg] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [creatingDept, setCreatingDept] = useState(false);
 
   useEffect(() => {
     loadSettings();
@@ -42,16 +37,13 @@ export default function SettingsPage() {
   const loadSettings = async () => {
     setLoading(true);
     try {
-      const [comp, depts, logs, rules] = await Promise.all([
+      const [comp, depts, logs] = await Promise.all([
         api.getCompanySettings().catch(() => null),
         api.getDepartments().catch(() => []),
         api.getAuditLogs().catch(() => []),
-        api.getRetentionPolicies().catch(() => null),
       ]);
-      setSettings(comp);
       setDepartments(depts || []);
       setAuditLogs(logs || []);
-      setRetentionRules(rules);
       if (comp?.settings) {
         setAutoShortlistScore(comp.settings.autoShortlistScore || 85);
         setEnableAiScreening(comp.settings.enableAiScreening ?? true);
@@ -63,29 +55,35 @@ export default function SettingsPage() {
 
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSavingSettings(true);
     try {
       await api.updateCompanySettings({
         autoShortlistScore: Number(autoShortlistScore),
         enableAiScreening,
       });
-      setSavedMsg(true);
-      setTimeout(() => setSavedMsg(false), 3000);
-    } catch (e) {
-      console.error(e);
+      toast.success('Settings saved', 'AI resume screening preferences updated.');
+    } catch (e: any) {
+      toast.error('Save failed', e.message);
+    } finally {
+      setSavingSettings(false);
     }
   };
 
   const handleCreateDept = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newDeptName.trim()) return;
+    setCreatingDept(true);
     try {
       await api.createDepartment({ name: newDeptName.trim(), description: newDeptDesc });
+      toast.success('Department added', `${newDeptName.trim()} is now active.`);
       setNewDeptName('');
       setNewDeptDesc('');
       const updatedDepts = await api.getDepartments();
       setDepartments(updatedDepts || []);
-    } catch (e) {
-      console.error(e);
+    } catch (e: any) {
+      toast.error('Failed to add department', e.message);
+    } finally {
+      setCreatingDept(false);
     }
   };
 
@@ -102,10 +100,11 @@ export default function SettingsPage() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 mb-8 border-b border-slate-200 pb-3">
+        <div className="flex flex-wrap items-center gap-2 mb-8 border-b border-slate-200 pb-3">
           <button
+            type="button"
             onClick={() => setActiveTab('GENERAL')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 btn-press ${
               activeTab === 'GENERAL'
                 ? 'bg-slate-900 text-white shadow-xs'
                 : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
@@ -116,8 +115,9 @@ export default function SettingsPage() {
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('DEPARTMENTS')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 btn-press ${
               activeTab === 'DEPARTMENTS'
                 ? 'bg-slate-900 text-white shadow-xs'
                 : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
@@ -128,8 +128,9 @@ export default function SettingsPage() {
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('COMPLIANCE')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 btn-press ${
               activeTab === 'COMPLIANCE'
                 ? 'bg-slate-900 text-white shadow-xs'
                 : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
@@ -141,27 +142,19 @@ export default function SettingsPage() {
         </div>
 
         {loading ? (
-          <div className="text-center py-20 text-xs text-slate-400">Loading settings...</div>
+          <ListSkeleton count={3} />
         ) : (
           <div className="max-w-4xl space-y-8">
-            {/* TAB 1: GENERAL & AI SETTINGS */}
             {activeTab === 'GENERAL' && (
-              <div className="space-y-6">
+              <div className="space-y-6 animate-fade-in">
                 <form onSubmit={handleSaveSettings} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-5">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-brand-600" />
                     <h3 className="text-base font-bold text-slate-900">AI Resume Screening Engine Configuration</h3>
                   </div>
 
-                  {savedMsg && (
-                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2 font-medium">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                      Settings updated successfully!
-                    </div>
-                  )}
-
                   <div className="space-y-4 text-xs">
-                    <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <label className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70 transition">
                       <div>
                         <div className="font-bold text-slate-900">Enable Automated AI Screening</div>
                         <div className="text-slate-500 mt-0.5">Automatically trigger text extraction and skill match evaluation upon CV upload.</div>
@@ -172,7 +165,7 @@ export default function SettingsPage() {
                         onChange={(e) => setEnableAiScreening(e.target.checked)}
                         className="w-4 h-4 text-brand-600 rounded cursor-pointer"
                       />
-                    </div>
+                    </label>
 
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                       <div className="flex items-center justify-between mb-2">
@@ -199,14 +192,15 @@ export default function SettingsPage() {
                   <div className="pt-2 flex justify-end">
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-xs transition"
+                      disabled={savingSettings}
+                      className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-xs transition inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
                     >
+                      {savingSettings && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       Save Configuration
                     </button>
                   </div>
                 </form>
 
-                {/* Company Profile Details */}
                 <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4 text-xs">
                   <div className="flex items-center gap-2">
                     <Building className="w-5 h-5 text-brand-600" />
@@ -237,10 +231,8 @@ export default function SettingsPage() {
               </div>
             )}
 
-            {/* TAB 2: DEPARTMENTS & TEAMS */}
             {activeTab === 'DEPARTMENTS' && (
-              <div className="space-y-6">
-                {/* Department Creation Form */}
+              <div className="space-y-6 animate-fade-in">
                 <form onSubmit={handleCreateDept} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4 text-xs">
                   <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                     <Plus className="w-4 h-4 text-brand-600" />
@@ -274,15 +266,15 @@ export default function SettingsPage() {
                   <div className="pt-2 flex justify-end">
                     <button
                       type="submit"
-                      disabled={!newDeptName.trim()}
-                      className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-xs disabled:opacity-50 transition"
+                      disabled={!newDeptName.trim() || creatingDept}
+                      className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-xs disabled:opacity-50 inline-flex items-center gap-1.5 transition btn-press"
                     >
+                      {creatingDept && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       Add Department
                     </button>
                   </div>
                 </form>
 
-                {/* Departments Directory */}
                 <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
                   <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                     <h3 className="text-sm font-bold text-slate-900">Configured Departments ({departments.length})</h3>
@@ -292,7 +284,7 @@ export default function SettingsPage() {
                       <div className="p-6 text-center text-xs text-slate-400">No custom departments created yet.</div>
                     ) : (
                       departments.map((dept) => (
-                        <div key={dept.id || dept.name} className="px-6 py-4 flex items-center justify-between text-xs hover:bg-slate-50/60">
+                        <div key={dept.id || dept.name} className="px-6 py-4 flex items-center justify-between text-xs hover:bg-slate-50/60 transition">
                           <div>
                             <div className="font-bold text-slate-900">{dept.name}</div>
                             <div className="text-slate-500 mt-0.5">{dept.description || 'General organizational division'}</div>
@@ -308,10 +300,8 @@ export default function SettingsPage() {
               </div>
             )}
 
-            {/* TAB 3: AUDIT & COMPLIANCE */}
             {activeTab === 'COMPLIANCE' && (
-              <div className="space-y-6">
-                {/* Statutory Retention Policy Card */}
+              <div className="space-y-6 animate-fade-in">
                 <div className="bg-gradient-to-br from-indigo-50/50 via-white to-slate-50 p-6 rounded-3xl border border-indigo-200 shadow-xs">
                   <div className="flex items-center gap-2 mb-2 text-indigo-950 font-bold text-sm">
                     <ShieldAlert className="w-5 h-5 text-indigo-700" />
@@ -339,7 +329,6 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                {/* Immutable System Audit Trail */}
                 <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
                   <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                     <div>
@@ -370,7 +359,7 @@ export default function SettingsPage() {
                           </tr>
                         ) : (
                           auditLogs.map((log) => (
-                            <tr key={log.id} className="hover:bg-slate-50/60">
+                            <tr key={log.id} className="hover:bg-slate-50/60 transition">
                               <td className="px-6 py-3.5 font-bold text-slate-900">
                                 <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[11px]">
                                   {log.action}
