@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useAuth, DEMO_CREDENTIALS } from '@/context/auth-context';
+import { useAuth } from '@/context/auth-context';
+import { DEMO_CREDENTIALS, DemoRoleKey } from '@/constants/demo-credentials';
 import {
   Sparkles,
   ArrowRight,
@@ -13,14 +14,41 @@ import {
   Users,
   CheckCircle2,
   Loader2,
+  ShieldCheck,
+  AlertTriangle,
+  BarChart3,
+  Clock,
 } from 'lucide-react';
+
+const WORKFLOW_STEPS = [
+  {
+    step: '01',
+    title: 'Publish & Attract',
+    description: 'Launch branded job requisitions with role criteria and collect structured CV uploads.',
+  },
+  {
+    step: '02',
+    title: 'Explainable AI Screen',
+    description: 'Extract skills from PDF/DOCX resumes with cited matched vs. missing competencies.',
+  },
+  {
+    step: '03',
+    title: 'Structured Scorecards',
+    description: 'Coordinate multi-round interviews with 1–5 rubrics and transparent team feedback.',
+  },
+  {
+    step: '04',
+    title: 'Offer to Onboarding',
+    description: 'Convert accepted offers into active employee records and automated onboarding tasks.',
+  },
+];
 
 export default function HomePage() {
   const router = useRouter();
   const { demoLogin } = useAuth();
   const [loadingRole, setLoadingRole] = useState<string | null>(null);
 
-  const handleDemoStart = async (role: keyof typeof DEMO_CREDENTIALS) => {
+  const handleDemoStart = async (role: DemoRoleKey) => {
     setLoadingRole(role);
     try {
       await demoLogin(role);
@@ -34,47 +62,131 @@ export default function HomePage() {
 
   return (
     <div className="flex-1 flex flex-col">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-white via-brand-50/30 to-slate-50 pt-16 pb-20 border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold mb-6 shadow-xs animate-slide-down">
-            <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-            AI-Powered Recruitment & HR Management System
-          </div>
+      {/* Executive Split Hero Section */}
+      <section className="relative overflow-hidden bg-white bg-grid-slate pt-14 pb-16 border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Hero Copy */}
+            <div className="lg:col-span-7 text-left space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold shadow-xs animate-slide-down">
+                <Sparkles className="w-3.5 h-3.5 text-brand-600" />
+                Enterprise ATS &amp; HR Management System
+              </div>
 
-          <h1 className="text-4xl sm:text-6xl font-extrabold text-slate-950 tracking-tight max-w-4xl mx-auto leading-[1.15]">
-            Smarter Hiring with <span className="text-brand-600">Explainable AI</span> & Modern ATS.
-          </h1>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-950 tracking-tight leading-[1.1]">
+                Hire Smarter with <span className="text-brand-600">Explainable AI</span> &amp; Unified HR Ops.
+              </h1>
 
-          <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Screen resumes transparently, coordinate interview scorecards, track candidate pipelines with drag-and-drop Kanban, and manage full-cycle HR operations.
-          </p>
+              <p className="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
+                Replace disconnected spreadsheets with transparent CV screening, drag-and-drop Kanban pipelines, structured interview scorecards, and 1-click employee onboarding.
+              </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              href="/jobs"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-brand-600 text-white font-semibold text-sm hover:bg-brand-700 transition shadow-md shadow-brand-600/20 btn-press"
-            >
-              <Briefcase className="w-4 h-4" />
-              Browse Open Vacancies
-            </Link>
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <Link
+                  href="/jobs"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition shadow-sm btn-press"
+                >
+                  <Briefcase className="w-4 h-4" />
+                  Explore Open Careers
+                </Link>
 
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-300 text-slate-800 font-semibold text-sm hover:bg-slate-50 hover:border-slate-400 transition shadow-xs btn-press"
-            >
-              <KanbanSquare className="w-4 h-4 text-brand-600" />
-              Open HR Recruiter Portal
-              <ArrowRight className="w-4 h-4 text-slate-400" />
-            </Link>
-          </div>
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-300 text-slate-800 font-semibold text-sm hover:bg-slate-50 hover:border-slate-400 transition shadow-xs btn-press"
+                >
+                  <KanbanSquare className="w-4 h-4 text-brand-600" />
+                  HR Command Center
+                  <ArrowRight className="w-4 h-4 text-slate-400" />
+                </Link>
+              </div>
 
-          {/* Quick Demo Sign-in Cards */}
-          <div className="mt-14 max-w-3xl mx-auto bg-white/90 backdrop-blur rounded-2xl p-6 border border-slate-200 shadow-sm">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
-              Instant One-Click Demo Access (Seeded Roles)
+              <div className="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 font-medium">
+                <span className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" /> No Automated Rejections
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <BarChart3 className="w-4 h-4 text-brand-600" /> Real-Time Funnel Analytics
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-indigo-600" /> Auditable Override Trail
+                </span>
+              </div>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+
+            {/* Interactive Product Assessment Preview Card */}
+            <div className="lg:col-span-5">
+              <div className="bg-slate-950 rounded-3xl p-5 shadow-2xl border border-slate-800 text-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-3.5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center">
+                      AC
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-white">Alex Chen</div>
+                      <div className="text-[11px] text-slate-400">Senior Full-Stack Engineer • CV Screened</div>
+                    </div>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 tabular-nums">
+                    92% Match
+                  </span>
+                </div>
+
+                <div className="bg-slate-900 rounded-2xl p-4 border border-slate-800 space-y-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-200 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-brand-400" />
+                      Explainable Compatibility Summary
+                    </span>
+                    <span className="text-[10px] font-mono text-emerald-400">HUMAN APPROVED</span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    Candidate demonstrates 5+ years of verified production experience in TypeScript, NestJS, and PostgreSQL matching 6 of 7 role requirements.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+                    <div>
+                      <div className="text-emerald-400 font-semibold mb-1 flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3" /> Matched
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {['TypeScript', 'Next.js', 'NestJS', 'PostgreSQL'].map((skill) => (
+                          <span key={skill} className="px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-amber-400 font-semibold mb-1 flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3" /> Unverified
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                          Kubernetes
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                  <span>Pipeline Stage: Shortlisted &rarr; Interview</span>
+                  <span className="text-brand-400 font-semibold">Audit Logged</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Instant Role Sandbox Strip */}
+          <div className="mt-12 bg-slate-50 rounded-2xl p-5 border border-slate-200/90">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Interactive Workspace Sandbox — One-Click Role Switcher
+              </div>
+              <div className="text-[11px] text-slate-400">
+                Pre-seeded test accounts across all permission tiers
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {Object.entries(DEMO_CREDENTIALS).map(([role, creds]) => {
                 const isBusy = loadingRole === role;
                 return (
@@ -82,19 +194,19 @@ export default function HomePage() {
                     key={role}
                     type="button"
                     disabled={!!loadingRole}
-                    onClick={() => handleDemoStart(role as keyof typeof DEMO_CREDENTIALS)}
-                    className="flex flex-col items-center text-center p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition-all duration-200 group card-hover btn-press disabled:opacity-60"
+                    onClick={() => handleDemoStart(role as DemoRoleKey)}
+                    className="flex items-center justify-between text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 transition-all duration-200 group card-hover btn-press disabled:opacity-60"
                   >
-                    <span className="text-xs font-bold text-slate-800 group-hover:text-brand-600 flex items-center gap-1.5">
-                      {isBusy && <Loader2 className="w-3 h-3 animate-spin text-brand-600" />}
-                      {creds.label.split(' ')[0]}
-                    </span>
-                    <span className="text-[11px] text-slate-500 mt-0.5 truncate w-full">
-                      {creds.label.split('(')[1]?.replace(')', '')}
-                    </span>
-                    <span className="text-[10px] text-brand-600 font-semibold mt-2 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                      {isBusy ? 'Signing in...' : 'Sign in →'}
-                    </span>
+                    <div className="min-w-0 pr-2">
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-brand-600 flex items-center gap-1.5">
+                        {isBusy && <Loader2 className="w-3 h-3 animate-spin text-brand-600" />}
+                        {creds.label.split(' ')[0]}
+                      </div>
+                      <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                        {creds.label.split('(')[1]?.replace(')', '')}
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-brand-600 group-hover:translate-x-0.5 transition-all flex-shrink-0" />
                   </button>
                 );
               })}
@@ -103,57 +215,72 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Feature Pillars */}
+      {/* Workflow Progression Strip */}
+      <section className="py-14 bg-slate-50 border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {WORKFLOW_STEPS.map((item) => (
+              <div key={item.step} className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+                <div className="text-xs font-mono font-bold text-brand-600 mb-2">{item.step}</div>
+                <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
+                <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{item.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Enterprise Capability Pillars */}
       <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-            Designed for Modern Recruitment & HR Teams
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
+            Built for Modern Talent &amp; People Operations
           </h2>
           <p className="mt-3 text-sm text-slate-600">
-            From vacancy publishing and AI resume extraction to formal offers and employee onboarding.
+            End-to-end coverage from vacancy publishing and AI CV extraction to formal offers, employee records, and compliance reports.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col card-hover">
+          <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col card-hover">
             <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 mb-4">
               <Zap className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-slate-900">Explainable AI Resume Screening</h3>
             <p className="mt-2 text-xs text-slate-600 leading-relaxed flex-1">
-              Analyzes candidate CVs (PDF/DOCX) against job requirements. Provides a 0-100% compatibility score with matched skills, missing skills, and evidence summaries without automated rejections.
+              Parses PDF and DOCX resumes against job requisitions. Surfaces 0–100% compatibility scores, matched vs. missing skills, and supporting resume evidence.
             </p>
             <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              Human-in-the-loop override verified
+              Mandatory human-in-the-loop review
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col card-hover">
+          <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col card-hover">
             <div className="w-10 h-10 rounded-xl bg-brand-50 border border-brand-200 flex items-center justify-center text-brand-600 mb-4">
               <KanbanSquare className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-slate-900">Interactive Kanban Pipeline</h3>
             <p className="mt-2 text-xs text-slate-600 leading-relaxed flex-1">
-              Drag-and-drop applicants seamlessly across structured hiring stages. View applicant AI match badges, interview scorecards, and append evaluation notes.
+              Move applicants effortlessly across 8 hiring stages with optimistic state updates, structured rejection classifications, and full audit history.
             </p>
             <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              Full audit logging & state transitions
+              Immutable activity &amp; evaluation logging
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col card-hover">
+          <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col card-hover">
             <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-4">
               <Users className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-slate-900">End-to-End HR Operations</h3>
+            <h3 className="text-base font-bold text-slate-900">Integrated HRIS Operations</h3>
             <p className="mt-2 text-xs text-slate-600 leading-relaxed flex-1">
-              Convert hired applicants into employee records automatically. Track onboarding task checklists, manage leaves, daily check-in attendance, and export compliance reports.
+              Convert accepted offers directly into employee profiles. Coordinate onboarding checklists, leave balances, attendance clock-ins, and CSV exports.
             </p>
             <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              Comprehensive HRIS integration
+              Unified recruitment-to-employee lifecycle
             </div>
           </div>
         </div>
