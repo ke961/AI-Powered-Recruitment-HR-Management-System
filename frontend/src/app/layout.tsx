@@ -4,9 +4,10 @@ import { ToastProvider } from '@/context/toast-context';
 import { AuthProvider } from '@/context/auth-context';
 import { Navbar } from '@/components/navbar';
 import { PageTransition } from '@/components/page-transition';
+import { Footer } from '@/components/footer';
 
 export const metadata: Metadata = {
-  title: 'HireFlow AI — AI-Powered Recruitment & HR Management System',
+  title: 'HireFlow AI — Enterprise Recruitment & HR Management Platform',
   description:
     'Enterprise Applicant Tracking System with Explainable AI Resume Screening, Kanban Pipeline, and HR Operations.',
 };
@@ -25,6 +26,7 @@ export default function RootLayout({
             <main className="flex-1 flex flex-col">
               <PageTransition>{children}</PageTransition>
             </main>
+            <Footer />
           </AuthProvider>
         </ToastProvider>
       </body>
