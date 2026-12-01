@@ -55,44 +55,44 @@ export function SecurityCards() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs">
-        <h3 className="text-sm font-bold text-slate-900 mb-1 flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-brand-600" />
+      <div className="bg-[#0d121f]/95 p-6 rounded-3xl border border-slate-800/90 shadow-xs">
+        <h3 className="text-sm font-bold text-white mb-1 flex items-center gap-2">
+          <KeyRound className="w-4 h-4 text-brand-400" />
           Change Password
         </h3>
-        <p className="text-xs text-slate-500 mb-4">Update your password regularly to ensure security.</p>
+        <p className="text-xs text-slate-400 mb-4">Update your password regularly to ensure security.</p>
 
         <form onSubmit={handleChangePassword} className="space-y-3 text-xs">
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Current Password</label>
+            <label className="font-bold text-slate-300 block mb-1">Current Password</label>
             <input
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100 placeholder:text-slate-500"
               required
             />
           </div>
           <div>
-            <label className="font-bold text-slate-700 block mb-1">New Password</label>
+            <label className="font-bold text-slate-300 block mb-1">New Password</label>
             <input
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="At least 8 characters"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100 placeholder:text-slate-500"
               required
             />
           </div>
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Confirm New Password</label>
+            <label className="font-bold text-slate-300 block mb-1">Confirm New Password</label>
             <input
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100 placeholder:text-slate-500"
               required
             />
           </div>
@@ -100,7 +100,7 @@ export function SecurityCards() {
           <button
             type="submit"
             disabled={savingPassword}
-            className="w-full mt-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition inline-flex items-center justify-center gap-1.5 btn-press disabled:opacity-50"
+            className="w-full mt-2 px-4 py-2 rounded-xl btn-shimmer font-semibold text-xs inline-flex items-center justify-center gap-1.5 btn-press disabled:opacity-50"
           >
             {savingPassword && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Update Password
@@ -108,18 +108,18 @@ export function SecurityCards() {
         </form>
       </div>
 
-      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs">
-        <h3 className="text-sm font-bold text-rose-800 mb-1 flex items-center gap-2">
-          <Shield className="w-4 h-4 text-rose-600" />
-          Statutory Privacy & Rights
+      <div className="bg-[#0d121f]/95 p-6 rounded-3xl border border-slate-800/90 shadow-xs">
+        <h3 className="text-sm font-bold text-rose-300 mb-1 flex items-center gap-2">
+          <Shield className="w-4 h-4 text-rose-400" />
+          Statutory Privacy &amp; Rights
         </h3>
-        <p className="text-[11px] text-slate-500 mb-4">
+        <p className="text-[11px] text-slate-400 mb-4">
           In compliance with GDPR and statutory data protection, you may request complete account anonymization.
         </p>
         <button
           type="button"
           onClick={handleDeleteRequest}
-          className="w-full px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs border border-rose-200 transition flex items-center justify-center gap-1.5 btn-press"
+          className="w-full px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-semibold text-xs border border-rose-500/35 transition flex items-center justify-center gap-1.5 btn-press"
         >
           <Trash2 className="w-3.5 h-3.5" />
           Request Account Deletion
