@@ -49,7 +49,7 @@ export default function ProfilePage() {
           <div className="space-y-8 animate-fade-in">
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-600 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-brand-500/20">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-violet-600 text-white font-extrabold text-xl flex items-center justify-center shadow-md shadow-brand-500/20">
                   {profile?.firstName?.[0] || 'U'}
                   {profile?.lastName?.[0] || ''}
                 </div>
