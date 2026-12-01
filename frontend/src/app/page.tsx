@@ -243,7 +243,7 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs flex flex-col card-hover">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-center text-violet-600 mb-4">
               <Zap className="w-5 h-5" />
             </div>
             <h3 className="text-base font-bold text-slate-900">Explainable AI Resume Screening</h3>
