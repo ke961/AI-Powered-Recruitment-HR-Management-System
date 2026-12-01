@@ -86,7 +86,7 @@ export default function DashboardPage() {
                     {metrics?.overview?.totalCandidates || 0} unique candidates
                   </div>
                 </div>
-                <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
                   <Users className="w-5 h-5" />
                 </div>
               </div>
