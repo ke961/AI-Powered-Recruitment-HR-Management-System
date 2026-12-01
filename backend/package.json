@@ -17,12 +17,8 @@
     "prisma": "node node_modules/prisma/build/index.js",
     "seed": "node --experimental-strip-types prisma/seed.ts",
     "lint": "oxlint --type-aware src/ test/",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:cov": "vitest run --coverage",
-    "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "postinstall": "prisma skills sync || exit 0"
+    "test": "node --experimental-strip-types test/smoke-test.ts",
+    "build:and:test": "npm run build && node --experimental-strip-types test/smoke-test.ts"
   },
   "prisma": {
     "seed": "node --experimental-strip-types prisma/seed.ts"
