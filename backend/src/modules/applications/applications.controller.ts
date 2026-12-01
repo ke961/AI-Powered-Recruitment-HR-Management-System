@@ -10,7 +10,9 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ApplicationsService } from './applications.service.js';
-import { ApplyJobDto, UpdateStageDto, AddRecruiterNotesDto } from './dto/apply-job.dto.js';
+import { ApplyJobDto } from './dto/apply-job.dto.js';
+import { UpdateStageDto } from './dto/update-stage.dto.js';
+import { AddRecruiterNotesDto } from './dto/add-recruiter-notes.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
