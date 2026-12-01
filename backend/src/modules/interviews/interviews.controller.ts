@@ -10,11 +10,9 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { InterviewsService } from './interviews.service.js';
-import {
-  ScheduleInterviewDto,
-  SubmitScorecardDto,
-  UpdateInterviewStatusDto,
-} from './dto/schedule-interview.dto.js';
+import { ScheduleInterviewDto } from './dto/schedule-interview.dto.js';
+import { UpdateInterviewStatusDto } from './dto/update-interview-status.dto.js';
+import { SubmitScorecardDto } from './dto/submit-scorecard.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
