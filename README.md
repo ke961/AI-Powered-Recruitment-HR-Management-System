@@ -1,616 +1,439 @@
-# HireFlow AI: AI-Powered Recruitment & HR Management System
+# HireFlow AI — Enterprise Recruitment (ATS) & HR Management Platform
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Status-Production--Ready-success?style=for-the-badge" alt="Status" />
-  <img src="https://img.shields.io/badge/Architecture-Microservices-blue?style=for-the-badge" alt="Architecture" />
-  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
+  <img src="https://img.shields.io/badge/Architecture-Modular%20Microservices-8b5cf6?style=for-the-badge" alt="Architecture" />
+  <img src="https://img.shields.io/badge/Theme-Dark%20Obsidian%20%2B%20Electric%20Violet-7c3aed?style=for-the-badge" alt="Theme" />
+  <img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" />
 </p>
 
 <p align="center">
-  <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Frontend-Next.js%2015.1-black?logo=nextdotjs&logoColor=white" alt="Next.js 15" /></a>
-  <a href="https://react.dev/"><img src="https://img.shields.io/badge/UI%20Library-React%2019-20232a?logo=react&logoColor=61DAFB" alt="React 19" /></a>
-  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Styling-Tailwind%20CSS-38B2AC?logo=tailwindcss&logoColor=white" alt="Tailwind CSS" /></a>
+  <a href="https://nextjs.org/"><img src="https://img.shields.io/badge/Frontend-Next.js%2015.1-000000?logo=nextdotjs&logoColor=white" alt="Next.js 15.1" /></a>
+  <a href="https://react.dev/"><img src="https://img.shields.io/badge/UI-React%2019-20232a?logo=react&logoColor=61DAFB" alt="React 19" /></a>
+  <a href="https://tailwindcss.com/"><img src="https://img.shields.io/badge/Styling-Tailwind%20CSS%203.4-0f172a?logo=tailwindcss&logoColor=38BDF8" alt="Tailwind CSS" /></a>
   <a href="https://nestjs.com/"><img src="https://img.shields.io/badge/Backend-NestJS%2012-E0234E?logo=nestjs&logoColor=white" alt="NestJS 12" /></a>
-  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/AI%20Microservice-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI" /></a>
-  <a href="https://prisma.io/"><img src="https://img.shields.io/badge/ORM-Prisma%206-2D3748?logo=prisma&logoColor=white" alt="Prisma" /></a>
-  <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/Database-PostgreSQL%2016-336791?logo=postgresql&logoColor=white" alt="PostgreSQL" /></a>
-  <a href="https://redis.io/"><img src="https://img.shields.io/badge/Cache-Redis%207-DC382D?logo=redis&logoColor=white" alt="Redis" /></a>
-  <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Container-Docker%20Compose-2496ED?logo=docker&logoColor=white" alt="Docker" /></a>
+  <a href="https://fastapi.tiangolo.com/"><img src="https://img.shields.io/badge/AI%20Engine-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI" /></a>
+  <a href="https://www.prisma.io/"><img src="https://img.shields.io/badge/ORM-Prisma%206-2D3748?logo=prisma&logoColor=white" alt="Prisma" /></a>
+  <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/Database-PostgreSQL%2016%20%2F%20SQLite-336791?logo=postgresql&logoColor=white" alt="PostgreSQL or SQLite" /></a>
+  <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Container-Docker%20Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose" /></a>
 </p>
 
----
-
-## 📑 Table of Contents
-1. [Executive Summary & Problem Statement](#-executive-summary--problem-statement)
-2. [System Architecture](#-system-architecture)
-3. [Core Feature Breakdown](#-core-feature-breakdown)
-   - [Phase 1: AI-Powered Applicant Tracking System (ATS)](#phase-1-ai-powered-applicant-tracking-system-ats)
-   - [Phase 2: Core HR Operations & Employee Management (HRIS)](#phase-2-core-hr-operations--employee-management-hris)
-4. [Explainable & Ethical AI Screening](#-explainable--ethical-ai-screening)
-5. [Database Architecture & Entity Design](#-database-architecture--entity-design)
-6. [Role-Based Access Control (RBAC) Matrix](#-role-based-access-control-rbac-matrix)
-7. [REST API Documentation & Endpoint Directory](#-rest-api-documentation--endpoint-directory)
-8. [Frontend Interface & Route Directory](#-frontend-interface--route-directory)
-9. [Step-by-Step Installation & Quickstart](#-step-by-step-installation--quickstart)
-   - [Method A: Zero-Config Local Development (SQLite)](#method-a-zero-config-local-development-fastest-zero-dependencies)
-   - [Method B: Full-Stack Docker Compose (PostgreSQL & Redis)](#method-b-full-stack-docker-compose-production-parity)
-10. [Interactive Sandbox & Demo Credentials](#-interactive-sandbox--demo-credentials)
-11. [Testing & Quality Assurance](#-testing--quality-assurance)
-12. [Security, Hardening & Compliance](#-security-hardening--compliance)
-13. [Troubleshooting & FAQs](#-troubleshooting--faqs)
-14. [License & Acknowledgments](#-license--acknowledgments)
+**HireFlow AI** is an end-to-end **Applicant Tracking System (ATS)** and **Human Resource Information System (HRIS)** combining a Dark Obsidian **Next.js 15** web interface, a modular **NestJS 12** REST API backed by **Prisma ORM**, and a **FastAPI** resume intelligence microservice. Designed around human-in-the-loop AI ethics, every automated compatibility score is explainable, overridable, and audit-logged—while accepted job offers automatically provision active employee records.
 
 ---
 
-## 🎯 Executive Summary & Problem Statement
+## Table of Contents
 
-Modern talent acquisition and human resource teams face four critical operational bottlenecks:
-1. **Resume Overload**: Recruiters spend an average of 6–10 hours per job requisition manually reading resumes, resulting in fatigue and subjective biases.
-2. **Disconnected Tools**: Organizations use separate tools for job posting, applicant tracking, interview scorecards, offer letters, onboarding, and attendance, resulting in fragmented data.
-3. **Black-Box AI Skepticism**: Many automated hiring tools offer opaque "pass/fail" decisions that trigger compliance, fairness, and EEOC concerns.
-4. **Poor Candidate Experience**: Applicants receive little to no feedback, unclear interview logistics, and delayed status updates.
+1. [Executive Overview](#1-executive-overview)
+2. [System Architecture](#2-system-architecture)
+3. [Core Capabilities](#3-core-capabilities)
+4. [Explainable & Ethical AI Screening](#4-explainable--ethical-ai-screening)
+5. [Database Architecture](#5-database-architecture)
+6. [Role-Based Access Control (RBAC)](#6-role-based-access-control-rbac)
+7. [Project Structure](#7-project-structure)
+8. [REST API Reference](#8-rest-api-reference)
+9. [Frontend Routes & Design System](#9-frontend-routes--design-system)
+10. [Quickstart & Deployment](#10-quickstart--deployment)
+11. [Seeded Sandbox Accounts & Walkthrough](#11-seeded-sandbox-accounts--walkthrough)
+12. [Testing & Verification](#12-testing--verification)
+13. [Security, Compliance & Troubleshooting](#13-security-compliance--troubleshooting)
+14. [License](#14-license)
 
-### The HireFlow AI Solution
+---
 
-| Legacy Recruitment & HR | HireFlow AI Enterprise Solution |
+## 1. Executive Overview
+
+Hiring teams and HR departments frequently struggle with disconnected spreadsheets, opaque black-box resume filters, manual scorecard tracking, and broken handoffs between recruiting and onboarding. HireFlow AI unifies the entire employee lifecycle in one auditable workspace:
+
+| Legacy Workflow | HireFlow AI Approach |
 | :--- | :--- |
-| Manual scanning of hundreds of PDF/Word resumes | **Sub-second CV parsing** with NLP extraction of skills and experience |
-| Black-box automated rejections causing bias risks | **Explainable AI Scoring (0–100)** with mandatory **Human-in-the-Loop Override** |
-| Spreadsheets for interview evaluation | **Structured multi-round scorecards** (1–5 scale) tied directly to requisitions |
-| Disconnected ATS and HR platforms | **1-Click Conversion** from accepted job offers directly into active Employee records |
-| Scattered employee documents and manual checklists | **Unified HRIS** for automated onboarding, leave balances, and daily attendance |
+| Manual scanning of PDF/DOCX resumes across folders | **FastAPI CV extraction** (`pypdf` & `python-docx`) with automated skill identification |
+| Unexplained pass/fail AI rejections | **Transparent 40–98% compatibility scores** with matched vs. missing skills and mandatory recruiter review |
+| Scattered email threads for hiring stages | **Interactive Kanban pipeline** with drag-and-drop transitions, search, KPI strip, and statutory rejection classifications |
+| Ad-hoc interview notes | **Structured 1–5 evaluation scorecards** across Technical, Behavioral, Communication, and Problem Solving |
+| Duplicate data entry after hiring | **Automatic Employee provisioning** on offer acceptance with initialized onboarding checklists and leave balances |
 
 ---
 
-## 🏗️ System Architecture
+## 2. System Architecture
 
-HireFlow AI is designed as a modular, service-oriented ecosystem with clean boundary separation between the presentation tier, business domain logic, and computationally heavy NLP processing.
-
-### High-Level Topology
+HireFlow AI separates presentation, domain orchestration/RBAC, and document NLP into three independent services connected over REST:
 
 ```mermaid
 graph TD
-    subgraph Client Layer
-        Web["Next.js 15.1 App Router<br/>React 19 | Tailwind CSS<br/>Port 3001"]
+    subgraph ClientTier ["Client Tier — Port 3001"]
+        Web["Next.js 15.1 App Router<br/>React 19 • Tailwind CSS • Obsidian UI"]
     end
 
-    subgraph API Gateway & Core Domain
-        Backend["NestJS 12 Main Backend<br/>TypeScript | Passport JWT | Swagger<br/>Port 3000"]
+    subgraph ApiTier ["Core Domain API — Port 3000"]
+        Backend["NestJS 12 REST API<br/>Passport JWT • RBAC Guards • Swagger"]
     end
 
-    subgraph AI Intelligence Engine
-        AIService["FastAPI AI Microservice<br/>Python 3.11 | pypdf | docx | NLP<br/>Port 8000"]
+    subgraph AiTier ["AI Microservice — Port 8000"]
+        AIService["FastAPI Python 3.11<br/>pypdf • python-docx • Skill Scorer"]
     end
 
-    subgraph Persistence & Infrastructure
-        DB[("PostgreSQL 16 / SQLite<br/>Prisma ORM 6")]
-        Cache[("Redis 7 Cache<br/>Queues & Session State")]
-        Storage[("Local / Cloud Storage<br/>Encrypted PDF & DOCX Resumes")]
+    subgraph DataTier ["Persistence & Storage"]
+        DB[("SQLite (Dev) / PostgreSQL 16 (Docker)<br/>Prisma ORM 6")]
+        Cache[("Redis 7 (Docker Compose)")]
+        Uploads[("uploads/ Resume Storage")]
     end
 
-    Web -->|HTTP / REST + Bearer JWT| Backend
-    Backend -->|Prisma Client Queries| DB
-    Backend -->|Caching & Rate Limiting| Cache
-    Backend -->|CV Storage & Retrieval| Storage
-    Backend -->|Async Screening Dispatch| AIService
-    AIService -->|Extracted Text, Skills & Match Scores| Backend
+    Web -->|"REST + Bearer JWT"| Backend
+    Backend -->|"Typed Queries"| DB
+    Backend -->|"CV Upload & Retrieval"| Uploads
+    Backend -->|"POST /extract-text & /analyze"| AIService
+    Backend -.->|"Cache Infrastructure"| Cache
 ```
 
-### Resume Screening & Human-in-the-Loop Sequence
+### Human-in-the-Loop AI Screening Sequence
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Candidate as Candidate
-    participant NextUI as Next.js Web App
-    participant NestAPI as NestJS Backend
-    participant FileStorage as File Storage
-    participant PyAI as FastAPI AI Service
-    actor Recruiter as Recruiter / Hiring Mgr
+    actor Candidate
+    participant Web as Next.js UI
+    participant API as NestJS API
+    participant FS as Local Uploads
+    participant AI as FastAPI AI Engine
+    actor Recruiter
 
-    Candidate->>NextUI: Upload CV (PDF/DOCX) & Apply
-    NextUI->>NestAPI: POST /api/applications (Multipart Form)
-    NestAPI->>FileStorage: Save Encrypted CV to Storage
-    NestAPI-->>NextUI: Application Created (Status: APPLIED)
-    
-    Recruiter->>NextUI: Click "Trigger AI Screen" on Kanban
-    NextUI->>NestAPI: POST /api/ai-screening/screen/:applicationId
-    NestAPI->>PyAI: POST /screen (Resume File + Job Description)
-    Note over PyAI: Extract Text (pypdf/docx)<br/>Extract Candidate Skills<br/>Match Requirements<br/>Compute Explainable Score
-    PyAI-->>NestAPI: Return Score (0-100), Matched/Missing Skills, Evidence
-    NestAPI->>NestAPI: Store Screening Record (PENDING_REVIEW)
-    NestAPI-->>NextUI: Live WebSocket / SSE Update
-    
-    Recruiter->>NextUI: Inspect Evidence Modal (Matched vs Missing)
-    alt Recruiter Agrees
-        Recruiter->>NextUI: Click "Approve AI Recommendation"
-        NextUI->>NestAPI: PATCH /api/ai-screening/override/:id (APPROVED)
-    else Recruiter Overrides
-        Recruiter->>NextUI: Enter Override Justification & Manual Status
-        NextUI->>NestAPI: PATCH /api/ai-screening/override/:id (OVERRIDDEN + Notes)
+    Candidate->>Web: Upload Resume (PDF/DOCX) & Submit Cover Letter
+    Web->>API: POST /api/uploads/resume
+    API->>FS: Persist validated resume file
+    Web->>API: POST /api/applications/apply
+    API-->>Web: Application Created (stage: APPLIED)
+
+    Recruiter->>Web: Open Kanban Card & Trigger AI Screen
+    Web->>API: POST /api/ai-screening/trigger/:applicationId
+    API->>AI: POST /analyze (resumeText, jobTitle, jobSkills, jobDescription)
+    AI-->>API: Match Score, Matched/Missing Skills, Strengths, Explanation
+    API-->>Web: Store AIAnalysis (humanReviewStatus: PENDING)
+
+    Recruiter->>Web: Review Evidence Modal
+    alt Approve Assessment
+        Recruiter->>API: PATCH /api/ai-screening/:applicationId/override (APPROVED)
+    else Override Recommendation
+        Recruiter->>API: PATCH /api/ai-screening/:applicationId/override (OVERRIDDEN)
     end
-    NestAPI-->>NextUI: Application Advanced to INTERVIEW_SCHEDULED
+    API-->>Web: AuditLog Updated • Candidate Ready for Stage Advancement
 ```
 
 ---
 
-## 🚀 Core Feature Breakdown
+## 3. Core Capabilities
 
-### Phase 1: AI-Powered Applicant Tracking System (ATS)
+### Phase 1 — AI-Powered Applicant Tracking System (ATS)
 
-#### 1. Authentication & Role-Based Access Control (RBAC)
-- Multi-role architecture: `ADMIN`, `RECRUITER`, `HIRING_MANAGER`, `CANDIDATE`.
-- Stateless JWT authentication with cryptographic payload verification.
-- Passwords salted and hashed with `bcryptjs` (10 rounds).
-- Modular guards (`JwtAuthGuard`, `RolesGuard`) guarding all internal endpoints.
+- **JWT Auth & Multi-Tier RBAC**: Account registration, sign-in, password reset token workflow, and `10`-round `bcryptjs` hashing secured via `JwtAuthGuard` and `RolesGuard`.
+- **Job Requisitions**: Full lifecycle (`DRAFT`, `PUBLISHED`, `CLOSED`), employment types (`FULL_TIME`, `PART_TIME`, `CONTRACT`, `INTERNSHIP`, `REMOTE`), salary ranges, target tech stack tags, and slugified career URLs.
+- **Public Career Portal**: Debounced keyword search, department filter chips, commitment type filters, and drag-and-drop CV upload modal.
+- **Interactive Kanban Pipeline**: Tracks active candidates across 7 board columns (`APPLIED`, `SCREENING`, `SHORTLISTED`, `INTERVIEW`, `OFFER`, `HIRED`, `REJECTED`) plus candidate-initiated `WITHDRAWN`, featuring live candidate/skill search, average AI match KPI pill, drag-over highlights, quick stage arrows, and statutory rejection reason capture.
+- **Multi-Round Interviews & Scorecards**: Round scheduling (`SCREENING`, `TECHNICAL`, `BEHAVIORAL`, `HR`, `FINAL`) with virtual meeting links, reschedule/cancellation tracking, and structured 1–5 competency scorecards (`STRONG_HIRE`, `HIRE`, `NO_HIRE`, `STRONG_NO_HIRE`).
+- **Offer Lifecycle & Automated Hiring**: Offer creation (`DRAFT`, `APPROVED`, `SENT`, `ACCEPTED`, `DECLINED`), candidate response portal, and **automatic conversion** into an active `Employee` record (`EMP-XXXX`) once accepted.
+- **Notification Center**: In-app notification bell with unread badges and filterable event feed (`ALL`, `UNREAD`, `INTERVIEWS`, `OFFERS`).
 
-#### 2. Executive Analytics & KPI Dashboard
-- Real-time conversion funnel monitoring across all 8 pipeline stages.
-- Automated calculation of **Time-to-Hire** (in calendar days).
-- **Offer Acceptance Rate** calculation: `(Accepted / Extended) * 100`.
-- System-wide immutable audit trail of recent administrative actions.
+### Phase 2 — HR Operations & Workforce Management (HRIS)
 
-#### 3. Job Requisition & Lifecycle Management
-- Job posting statuses: `DRAFT`, `PUBLISHED`, `CLOSED`.
-- Requisition parameters: department, employment type (`FULL_TIME`, `PART_TIME`, `CONTRACT`, `INTERNSHIP`), work arrangement (`REMOTE`, `HYBRID`, `ON_SITE`), salary ranges (`minSalary`, `maxSalary`), and closing dates.
-- Public candidate-facing job board filters with instant keyword matching.
-
-#### 4. Candidate Talent Database & De-duplication
-- Centralized talent repository across historical job openings.
-- Automated de-duplication based on verified email addresses to prevent duplicate candidate records.
-- Complete chronological audit log of candidate applications, notes, and status transitions.
-
-#### 5. Interactive 8-Stage Kanban Application Workflow
-- Visual board representing 8 statuses:
-  `APPLIED` ➔ `SCREENING` ➔ `INTERVIEW_SCHEDULED` ➔ `INTERVIEW_COMPLETED` ➔ `OFFER_EXTENDED` ➔ `OFFER_ACCEPTED` / `REJECTED` / `WITHDRAWN`.
-- Fluid drag-and-drop status transitions with optimistic UI updates.
-- Modal inspection with full candidate details, CV preview, and AI diagnostic reports.
-
-#### 6. AI Resume Screening Engine
-- Sub-second parsing of `.pdf` and `.docx` resumes using `pypdf` and `python-docx`.
-- Heuristic skill matching combined with semantic cosine similarity scoring.
-- Comprehensive breakdown: overall score (0–100), matched required skills, matched preferred skills, and missing skill gaps.
-- Direct evidence citations extracted from resume paragraphs.
-
-#### 7. Interview Scheduling & Structured Scorecards
-- Multi-round scheduling: Screening, Technical, Culture Fit, Final Round.
-- Automatic Google Meet / virtual conferencing link generation.
-- Structured evaluation scorecards featuring 1–5 numerical ratings across key dimensions:
-  - Technical Competency
-  - Communication Skills
-  - Problem Solving
-  - Cultural Alignment
-- Standardized recommendations: `STRONG_HIRE`, `HIRE`, `NO_HIRE`, `STRONG_NO_HIRE`.
-
-#### 8. Offer Management & Conversion to Employee
-- Structured offer generation: role, department, proposed salary, start date, expiration date, and benefits summary.
-- Managerial sign-off workflow (`PENDING_APPROVAL`, `APPROVED`, `REJECTED`).
-- Candidate self-service portal for reviewing, accepting, or declining offers.
-- **1-Click Employee Conversion**: Automatically provisions an active `Employee` record upon candidate offer acceptance.
-
-#### 9. Unified Notification Center
-- Event-triggered alerts for candidate application submissions, interview schedule changes, scorecard completions, and offer approvals.
-- Real-time in-app notification bell with unread indicators and read-state management.
+- **Filterable Employee Directory**: Search by employee name, code, designation, or email alongside department dropdown and status pill filters (`ALL`, `ACTIVE`, `ON_LEAVE`, `PROBATION`).
+- **Employee Onboarding Checklists**: Standard 5-task onboarding initializer and custom task toggles with real-time completion progress bars.
+- **Leave Management**: Employee leave applications (`ANNUAL`, `SICK`, `CASUAL`, `UNPAID`), tracked quota balances (`LeaveBalance`), and manager/admin approval queues.
+- **Daily Attendance Tracker**: Live workstation clock, one-click daily check-in/check-out buttons, grace-period status (`PRESENT`, `LATE`, `HALF_DAY`, `ABSENT`), and daily workforce logs.
+- **Reports & CSV Exports**: Stage conversion funnel table with visual conversion progress bars and downloadable CSV reports for applications and jobs.
+- **Compliance & GDPR Governance**: Company AI threshold settings, department management, immutable `AuditLog` ledger, retention policies, and self-service GDPR data export & deletion requests.
 
 ---
 
-### Phase 2: Core HR Operations & Employee Management (HRIS)
+## 4. Explainable & Ethical AI Screening
 
-#### 10. Centralized Employee Records Management
-- Employee profile tracking: Employee ID, department, title, manager relationship, date of joining, contact details.
-- Employment status management: `ACTIVE`, `ON_LEAVE`, `TERMINATED`.
-- Work model designations: `REMOTE`, `HYBRID`, `ON_SITE`.
+The Python microservice (`ai-service/`) assists recruiters without ever making autonomous rejection decisions:
 
-#### 11. Role-Based Employee Onboarding
-- Structured onboarding task templates (IT hardware provisioning, account access, compliance reading, manager 1-on-1s).
-- Assignable tasks with due dates, priorities, and dependency checklists.
-- Real-time onboarding progress bar calculated dynamically: `(Completed / Total) * 100`.
-
-#### 12. Leave Management & Balance Accounting
-- Support for multiple leave types: `ANNUAL`, `SICK`, `UNPAID`, `MATERNITY`, `PATERNITY`.
-- Leave balance tracking with automated day deductions upon approval.
-- Managerial approval and rejection interface with optional reviewer remarks.
-
-#### 13. Daily Attendance & Time Tracking
-- Self-service clock-in and clock-out logging with IP/timestamp tracking.
-- Automated work hours calculation and overtime tracking.
-- Daily status classifications: `PRESENT`, `LATE`, `HALF_DAY`, `REMOTE`.
-
-#### 14. HR Analytics & Intelligence Reports
-- Departmental headcount allocation charts.
-- Monthly hiring velocity and recruitment throughput.
-- Attrition and employee turnover percentage analytics.
-- Leave type utilization and absenteeism reporting.
-
-#### 15. Compliance, Governance & System Settings
-- Enterprise department hierarchy configuration.
-- Comprehensive system audit logs logging timestamps, user agents, modified entities, and action types (`CREATE`, `UPDATE`, `DELETE`, `OVERRIDE`).
+1. **Document Parsing (`extractor.py`)**: Extracts text from `.pdf` (`pypdf`) and `.docx` (`python-docx`) uploads, identifies technical/domain skills, and estimates years of experience.
+2. **Transparent Match Scoring (`scorer.py`)**: Evaluates explicitly listed job skills plus skills detected inside the job description against candidate skills and resume text:
+   - Computes `match_ratio = matched_count / max(total_requirements, 1)`
+   - Applies base weighting `int(match_ratio * 70 + 20)` plus a `+8` bonus when the target job title matches resume text, clamped to **40–98%**
+   - Outputs structured `skillsMatched`, `skillsMissing`, `experienceMatch` (`HIGH`/`MEDIUM`/`LOW`), `strengths`, `redFlags`, and human-readable `matchExplanation`
+3. **Human Override Authority**: Every `AIAnalysis` starts in `PENDING` state until an authorized recruiter or hiring manager marks it `APPROVED` or `OVERRIDDEN`, writing an immutable entry into `AuditLog`.
 
 ---
 
-## 🧠 Explainable & Ethical AI Screening
+## 5. Database Architecture
 
-HireFlow AI is designed from the ground up to eliminate the ethical and regulatory pitfalls of automated hiring software.
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    Explainable Scoring Model                │
-│                                                             │
-│   Score = (0.55 × Required Skills Match)                    │
-│         + (0.25 × Years of Relevant Experience)             │
-│         + (0.20 × Domain Semantic Similarity)               │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Core Ethical Pillars
-1. **Advisory Co-Pilot, Not an Auto-Executioner**: The AI microservice never rejects an applicant autonomously. Candidates scoring below a threshold are flagged for human recruiter evaluation.
-2. **Transparent Skill Gap Breakdown**: Every evaluation clearly displays:
-   - **Matched Skills**: e.g., `["NestJS", "TypeScript", "PostgreSQL", "Docker"]`
-   - **Missing Skills**: e.g., `["Kubernetes", "GraphQL"]`
-   - **Extracted Evidence**: Direct citations from the candidate's resume verifying claims.
-3. **Mandatory Human Recruiter Override**: A human recruiter or hiring manager has full authority to override any AI recommendation (`APPROVED` vs `OVERRIDDEN`) by providing an auditable justification note stored in the permanent database log.
-4. **Anti-Bias Filtering**: PII such as gender, age, photographs, and marital status are strictly excluded from the match scoring algorithm.
-
----
-
-## 🗄️ Database Architecture & Entity Design
-
-HireFlow AI uses a unified relational database architecture via **Prisma ORM 6**, supporting both zero-config local development (`SQLite`) and production environments (`PostgreSQL 16`).
+Managed through **Prisma ORM 6** (`backend/prisma/schema.prisma`), supporting SQLite for zero-setup local development and PostgreSQL 16 under Docker Compose.
 
 ```mermaid
 erDiagram
-    User ||--o{ Application : submits
-    User ||--o{ Interview : conducts
-    User ||--o{ Scorecard : writes
-    User ||--o{ Offer : approves
-    User ||--o{ LeaveRequest : requests
-    User ||--o{ Attendance : logs
-    
-    Job ||--o{ Application : receives
-    Job }|--|| Department : belongs_to
-    
-    Candidate ||--o{ Application : has
-    Candidate ||--o| Employee : converts_to
-    
-    Application ||--o| AIScreening : evaluates
+    User ||--o| CandidateProfile : owns
+    User ||--o| Employee : becomes
+    User ||--o{ JobPosting : creates
+    User ||--o{ Notification : receives
+    User ||--o{ AuditLog : triggers
+
+    Company ||--o{ Department : organizes
+    Company ||--o| CompanySetting : configures
+    Department ||--o{ JobPosting : categorizes
+
+    JobPosting ||--o{ Application : receives
+    CandidateProfile ||--o{ Application : submits
+
+    Application ||--o| AIAnalysis : evaluated_by
     Application ||--o{ Interview : schedules
-    Application ||--o| Offer : generates
-    
-    Interview ||--o{ Scorecard : contains
-    
-    Employee ||--o{ OnboardingTask : assigned
-    Employee ||--o{ LeaveRequest : submits
-    Employee ||--o{ Attendance : records
+    Application ||--o| Offer : produces
+    Interview ||--o{ Scorecard : collects
+
+    Employee ||--o{ OnboardingTask : completes
+    Employee ||--o| LeaveBalance : tracks
+    Employee ||--o{ LeaveRequest : requests
+    Employee ||--o{ AttendanceRecord : logs
 ```
-
-### Key Schema Entities
-
-| Entity Model | Purpose | Primary Relations |
-| :--- | :--- | :--- |
-| `User` | Authentication identity & RBAC role holder | One-to-Many: `Interview`, `Scorecard`, `AuditLog`, `LeaveRequest` |
-| `Job` | Job requisition and role specification | One-to-Many: `Application`, Many-to-One: `Department` |
-| `Candidate` | Candidate talent record | One-to-Many: `Application`, One-to-One: `Employee` |
-| `Application` | Candidate's application for a specific requisition | One-to-One: `AIScreening`, `Offer`; One-to-Many: `Interview` |
-| `AIScreening` | Explainable scoring record with skill breakdown | One-to-One: `Application` |
-| `Interview` | Interview session with date, type, and meeting link | Many-to-One: `Application`; One-to-Many: `Scorecard` |
-| `Scorecard` | Evaluation rating (1–5) and recommendation | Many-to-One: `Interview`, `User` (Interviewer) |
-| `Offer` | Compensation offer letter and approval lifecycle | One-to-One: `Application` |
-| `Employee` | Active corporate employee record | One-to-One: `Candidate`; One-to-Many: `OnboardingTask`, `LeaveRequest` |
-| `OnboardingTask` | Checklist item for new hire onboarding | Many-to-One: `Employee` |
-| `LeaveRequest` | Employee time-off request with approval status | Many-to-One: `Employee` |
-| `Attendance` | Daily employee clock-in, clock-out, and hours worked | Many-to-One: `Employee` |
-| `AuditLog` | Immutable security and regulatory activity record | Many-to-One: `User` |
 
 ---
 
-## 🛡️ Role-Based Access Control (RBAC) Matrix
+## 6. Role-Based Access Control (RBAC)
 
-| Module & Action | Admin | Recruiter | Hiring Manager | Candidate |
+| Feature / Workspace Area | Admin | Recruiter | Hiring Manager | Candidate |
 | :--- | :---: | :---: | :---: | :---: |
-| **View Dashboard & Funnel KPIs** | ✅ | ✅ | ✅ *(Dept Only)* | ❌ |
-| **Create & Publish Job Postings** | ✅ | ✅ | ❌ | ❌ |
-| **Apply to Jobs & Upload Resumes** | ❌ | ❌ | ❌ | ✅ |
-| **Drag & Drop Kanban Pipeline** | ✅ | ✅ | ✅ | ❌ |
-| **Trigger AI Resume Screening** | ✅ | ✅ | ✅ | ❌ |
-| **Override AI Recommendations** | ✅ | ✅ | ❌ | ❌ |
-| **Schedule Interviews & Links** | ✅ | ✅ | ❌ | ❌ |
-| **Submit Interview Scorecards** | ✅ | ✅ | ✅ | ❌ |
-| **Generate & Approve Job Offers** | ✅ | ✅ | ✅ *(Approval)* | ❌ |
-| **Accept or Decline Job Offer** | ❌ | ❌ | ❌ | ✅ |
-| **Convert Candidate to Employee** | ✅ | ✅ | ❌ | ❌ |
-| **Manage Employee Records & Directory** | ✅ | ✅ | ✅ *(View Only)* | ❌ |
-| **Assign & Update Onboarding Tasks**| ✅ | ✅ | ✅ | ✅ *(Own Tasks)* |
-| **Request & Approve Leaves** | ✅ *(All)* | ✅ *(Own)* | ✅ *(Dept Approval)*| ❌ |
-| **Clock-In / Clock-Out Attendance** | ✅ | ✅ | ✅ | ❌ |
-| **Export HR & Compliance Reports** | ✅ | ✅ | ❌ | ❌ |
-| **Configure System & Departments** | ✅ | ❌ | ❌ | ❌ |
+| Executive HR Dashboard & Funnel KPIs | Yes | Yes | Yes | No |
+| Publish & Manage Job Requisitions | Yes | Yes | View | Public Board |
+| Interactive Kanban Pipeline & Stage Moves | Yes | Yes | Yes | No |
+| Trigger & Override AI Resume Screening | Yes | Yes | View | No |
+| Schedule Interviews & Submit Scorecards | Yes | Yes | Yes | No |
+| Create / Send Offers & Approve | Yes | Yes | Yes | Accept / Decline |
+| Employee Directory & Onboarding Checklists | Yes | Yes | Yes | No |
+| Leave Approvals & Daily Attendance Logs | Yes | Yes | Yes | No |
+| Analytics Reports & CSV Exports | Yes | Yes | Yes | No |
+| Organization Settings, Departments & Audit Logs | Yes | No | No | No |
+| Personal Applications, Interview Links & Offers | Admin Preview | — | — | Yes |
 
 ---
 
-## 📡 REST API Documentation & Endpoint Directory
+## 7. Project Structure
 
-When the backend is running, complete interactive OpenAPI documentation is available at:
-👉 **`http://localhost:3000/api/docs`**
-
-### Summary of REST Endpoints
-
-#### Authentication & User Management
-| Method | Endpoint | Access Role | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/login` | Public | Authenticate credentials and receive Bearer JWT token |
-| `POST` | `/api/auth/register` | Public | Self-registration for candidate job seekers |
-| `GET` | `/api/auth/profile` | Authenticated | Retrieve authenticated user identity and role payload |
-
-#### Dashboard & Analytics
-| Method | Endpoint | Access Role | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/dashboard/stats` | Admin, Recruiter, Manager | Funnel counts, average time-to-hire, acceptance rate |
-| `GET` | `/api/dashboard/recent-activity` | Admin, Recruiter | Immutable log of recent recruitment events |
-
-#### Job Requisitions
-| Method | Endpoint | Access Role | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/jobs` | Public | List published jobs with query filters (department, search) |
-| `GET` | `/api/jobs/:id` | Public | Retrieve detailed job specification and requirements |
-| `POST` | `/api/jobs` | Admin, Recruiter | Create a new job requisition |
-| `PATCH`| `/api/jobs/:id` | Admin, Recruiter | Update status (`PUBLISHED`, `CLOSED`) or details |
-| `DELETE`| `/api/jobs/:id` | Admin | Delete requisition |
-
-#### Candidate Applications & ATS Pipeline
-| Method | Endpoint | Access Role | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/applications` | Admin, Recruiter, Manager | List applications grouped for Kanban pipeline |
-| `POST` | `/api/applications` | Candidate, Public | Submit application with CV file attachment |
-| `PATCH`| `/api/applications/:id/status` | Admin, Recruiter, Manager | Update candidate pipeline status (8 stages) |
-| `GET` | `/api/applications/my-applications` | Candidate | Candidate self-service application tracker |
-
-#### AI Screening & Human-in-the-Loop Override
-| Method | Endpoint | Access Role | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/ai-screening/screen/:applicationId` | Admin, Recruiter | Dispatch CV to FastAPI engine for parsing and scoring |
-| `GET` | `/api/ai-screening/result/:applicationId` | Admin, Recruiter, Manager | Retrieve explainability score and matched/missing skills |
-| `PATCH`| `/api/ai-screening/override/:id` | Admin, Recruiter | Human recruiter override (`APPROVED` / `OVERRIDDEN`) |
-
-#### Interviews & Structured Scorecards
-| Method | Endpoint | Access Role | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/interviews` | Admin, Recruiter, Manager | List scheduled interviews |
-| `POST` | `/api/interviews` | Admin, Recruiter | Schedule interview round with Google Meet generation |
-| `POST` | `/api/interviews/:id/scorecards` | Admin, Recruiter, Manager | Submit evaluation scorecard (ratings 1–5 & recommendation) |
-
-#### Offer Management & Employee Conversion
-| Method | Endpoint | Access Role | Description |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/offers` | Admin, Recruiter | Generate official compensation offer |
-| `PATCH`| `/api/offers/:id/approve` | Admin, Manager | Approve/reject offer terms internally |
-| `PATCH`| `/api/offers/:id/respond` | Candidate | Candidate accepts or declines extended offer |
-| `POST` | `/api/offers/:id/convert-to-employee` | Admin, Recruiter | 1-Click provisioning of active `Employee` record |
-
-#### Core HR Operations (HRIS)
-| Method | Endpoint | Access Role | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/employees` | Admin, Recruiter, Manager | Query directory of company employees |
-| `POST` | `/api/employees` | Admin, Recruiter | Add new employee record |
-| `GET` | `/api/onboarding` | Authenticated | List onboarding tasks and completion metrics |
-| `PATCH`| `/api/onboarding/:id` | Authenticated | Mark onboarding task complete |
-| `GET` | `/api/leaves` | Authenticated | View leave balances and request history |
-| `POST` | `/api/leaves` | Authenticated | Submit leave request (`ANNUAL`, `SICK`, `UNPAID`) |
-| `PATCH`| `/api/leaves/:id/status` | Admin, Manager | Approve or reject submitted leave request |
-| `POST` | `/api/attendance/clock-in` | Authenticated | Record daily clock-in timestamp |
-| `POST` | `/api/attendance/clock-out` | Authenticated | Record clock-out timestamp and compute total hours |
-| `GET` | `/api/reports/analytics` | Admin, Recruiter | Aggregated headcount, turnover, and hiring velocity reports |
-
----
-
-## 💻 Frontend Interface & Route Directory
-
-The frontend is built with **Next.js 15 (App Router)**, **React 19**, and **Tailwind CSS**, featuring 18 purpose-built views:
-
-```
-frontend/src/app/
-├── page.tsx                           # Public marketing landing page & role quick switcher
-├── login/page.tsx                     # Authentication portal with 1-click demo logins
-├── layout.tsx                         # Root layout with AuthProvider & dynamic navigation
-├── globals.css                        # Design system & Tailwind styling tokens
+```text
+AI-Powered Recruitment & HR Management System/
+├── docker-compose.yml              # Full 5-container stack (Postgres, Redis, AI, Backend, Frontend)
+├── LICENSE                         # MIT License
+├── README.md
 │
-├── jobs/                              # Public Candidate Job Board
-│   ├── page.tsx                       # Filterable job search & listings
-│   └── [slug]/page.tsx                # Detailed requisition view & CV upload modal
+├── ai-service/                     # FastAPI Resume Extraction & Scoring Microservice (Port 8000)
+│   ├── main.py                     # FastAPI app initialization & CORS middleware
+│   ├── routes.py                   # /health, /extract-text, /analyze endpoints
+│   ├── schemas.py                  # Pydantic request/response contracts
+│   ├── extractor.py                # PDF/DOCX parsing & skill/experience extraction
+│   ├── scorer.py                   # Explainable scoring algorithm & gap explanation builder
+│   ├── templates.py                # HTML service status landing view
+│   ├── test_ai_service.py          # Python unit tests
+│   ├── requirements.txt
+│   └── Dockerfile
 │
-├── candidate/                         # Candidate Self-Service Portal
-│   └── applications/page.tsx          # Real-time status tracker, interview links, offer acceptance
+├── backend/                        # NestJS 12 Domain API (Port 3000)
+│   ├── prisma/
+│   │   ├── schema.prisma           # 19-model relational schema
+│   │   └── seed.ts                 # Idempotent demo data & role seeding
+│   ├── test/
+│   │   └── smoke-test.ts           # End-to-end API integration smoke test
+│   └── src/
+│       ├── main.ts                 # Global '/api' prefix, ValidationPipe, Swagger '/api/docs'
+│       ├── app.module.ts
+│       ├── prisma/                 # Global PrismaService module
+│       ├── common/                 # Decorators (@Roles, @Public, @CurrentUser), Guards, Enums
+│       └── modules/                # 18 feature modules with separated controllers, services & DTOs
+│           ├── ai-screening/
+│           ├── applications/
+│           ├── attendance/
+│           ├── auth/
+│           ├── candidates/
+│           ├── compliance/
+│           ├── dashboard/
+│           ├── employees/
+│           ├── interviews/
+│           ├── jobs/
+│           ├── leaves/
+│           ├── notifications/
+│           ├── offers/
+│           ├── onboarding/
+│           ├── reports/
+│           ├── settings/
+│           ├── uploads/
+│           └── users/
 │
-├── pipeline/                          # ATS Kanban Board
-│   └── page.tsx                       # Drag-and-drop 8-column pipeline & AI insight drawer
-│
-└── dashboard/                         # Internal HR & Recruiter Portal
-    ├── page.tsx                       # Executive overview, KPI metric cards, funnel charts
-    ├── jobs/page.tsx                  # Requisition creation, status toggles, salary ranges
-    ├── interviews/page.tsx            # Multi-round interview calendar & scorecard evaluator
-    ├── offers/page.tsx                # Offer generation, approval queue, 1-click employee conversion
-    ├── employees/page.tsx             # Staff directory, department filters, status toggles
-    ├── onboarding/page.tsx            # New hire onboarding task manager & progress bars
-    ├── leaves/page.tsx                # Leave balance ledger, request submission & approvals
-    ├── attendance/page.tsx            # Timecard punch clock, daily logs, work hour summaries
-    ├── reports/page.tsx               # Headcount distributions, hiring velocity, attrition
-    └── settings/page.tsx              # Department hierarchy & system compliance configuration
+└── frontend/                       # Next.js 15.1 + React 19 App (Port 3001)
+    ├── next.config.mjs             # Configurable distDir & remote image domains
+    ├── tailwind.config.ts          # Dark Obsidian & Electric Violet tokens + animation keyframes
+    └── src/
+        ├── app/                    # 19 App Router views + favicon icon.svg
+        ├── components/             # Separated UI shells, domain modals, tabs, skeletons & cards
+        ├── constants/              # Pipeline stages & seeded sandbox profiles
+        ├── context/                # AuthContext & Toast/Confirm FeedbackContext
+        ├── lib/                    # Modular API clients, HTTP wrapper & defensive formatters
+        └── types/                  # TypeScript interfaces for Users, Jobs & Applications
 ```
 
 ---
 
-## 🚀 Step-by-Step Installation & Quickstart
+## 8. REST API Reference
 
-### Method A: Zero-Config Local Development (Fastest, Zero Dependencies)
+Interactive Swagger/OpenAPI docs are served when the backend is running at **`http://localhost:3000/api/docs`**, and FastAPI docs at **`http://localhost:8000/docs`**.
 
-Run HireFlow AI locally in less than 2 minutes using SQLite without needing Docker or a local PostgreSQL installation.
+| Domain | Endpoints |
+| :--- | :--- |
+| **Auth** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` |
+| **Jobs** | `GET /api/jobs/public`, `GET /api/jobs/public/:slug`, `GET /api/jobs`, `POST /api/jobs`, `GET/PUT /api/jobs/:id`, `PATCH /api/jobs/:id/status`, `DELETE /api/jobs/:id` |
+| **Applications** | `POST /api/uploads/resume`, `POST /api/applications/apply`, `GET /api/applications/my-applications`, `PATCH /api/applications/:id/withdraw`, `GET /api/applications`, `GET /api/applications/job/:jobId`, `GET /api/applications/:id`, `PATCH /api/applications/:id/stage`, `POST /api/applications/:id/notes` |
+| **AI Screening** | `POST /api/ai-screening/trigger/:applicationId`, `GET /api/ai-screening/:applicationId`, `PATCH /api/ai-screening/:applicationId/override`, `POST /api/ai-screening/webhook` |
+| **Interviews** | `POST /api/interviews/schedule`, `GET /api/interviews`, `GET /api/interviews/:id`, `PATCH /api/interviews/:id/status`, `POST /api/interviews/:id/scorecard` |
+| **Offers** | `POST /api/offers`, `GET /api/offers`, `GET /api/offers/:id`, `PATCH /api/offers/:id/status`, `PATCH /api/offers/:id/respond` |
+| **HRIS & People** | `GET /api/employees`, `GET /api/employees/me`, `GET/PATCH /api/employees/:id`, `GET /api/onboarding/employee/:employeeId`, `POST /api/onboarding/employee/:employeeId/initialize`, `POST /api/onboarding/task`, `PATCH /api/onboarding/task/:taskId/toggle` |
+| **Time & Leaves** | `POST /api/leaves/apply`, `GET /api/leaves/my-leaves`, `GET /api/leaves`, `PATCH /api/leaves/:id/review`, `POST /api/attendance/check-in`, `POST /api/attendance/check-out`, `GET /api/attendance/today`, `GET /api/attendance/monthly/:employeeId` |
+| **Analytics & Settings** | `GET /api/dashboard/metrics`, `GET /api/reports/summary`, `GET /api/reports/export/applications`, `GET /api/reports/export/jobs`, `GET /api/notifications`, `PATCH /api/notifications/:id/read`, `PATCH /api/notifications/read-all`, `GET/PATCH /api/settings/company`, `GET/POST /api/settings/departments`, `GET /api/compliance/audit-logs`, `POST /api/compliance/export`, `POST /api/compliance/request-deletion` |
+| **AI Engine (`:8000`)** | `GET /health`, `POST /extract-text`, `POST /analyze` |
 
-#### Step 1: Clone the Repository
+---
+
+## 9. Frontend Routes & Design System
+
+The frontend (`frontend/src/app/`) uses a **Dark Obsidian Mode (`#07090e`) + Electric Violet (`#8b5cf6`)** theme with custom keyframes (`spring-in`, `float-slow`, `gradient-x`, `pulse-glow`, `animate-stagger`), route-level `<AuthGuard>` protection, dark skeleton loading states, and accessibility support (`suppressHydrationWarning`, keyboard `Escape` modals, and `prefers-reduced-motion`).
+
+| Route | Purpose |
+| :--- | :--- |
+| `/` | Executive hero showcase, animated Explainable AI match card preview & 1-click role sandbox |
+| `/login` | 12-column split Sign In / Register / Password Reset portal with instant role quick-access |
+| `/jobs` & `/jobs/[slug]` | Public career listings with debounced search, filters, job specs & CV upload modal |
+| `/candidate/applications` | Candidate timeline stepper, virtual meeting links & interactive offer response card |
+| `/pipeline` | Interactive Kanban board with live search, AI match KPI strip, drag-and-drop & evaluation modal |
+| `/dashboard` | HR Intelligence KPI cards, funnel velocity bars, recruiter leaderboard & audit feed |
+| `/dashboard/jobs` | Vacancy creation modal, publish/close controls & requisition management |
+| `/dashboard/interviews` | Interview round scheduler, virtual links, reschedule/cancel modals & 1–5 scorecards |
+| `/dashboard/offers` | Compensation offer composer, managerial approvals & employee conversion status |
+| `/dashboard/employees` | Searchable staff directory with department dropdown, status pills & monogram badges |
+| `/dashboard/onboarding` | Employee selector, checklist initializer & live completion progress bar |
+| `/dashboard/leaves` & `/dashboard/attendance` | Leave approval ledger & real-time daily check-in/out clock tracker |
+| `/dashboard/reports` | Stage conversion progress bars & CSV download triggers |
+| `/dashboard/notifications`, `/settings`, `/profile` | Notification inbox, AI threshold slider, department config, GDPR audit ledger & password/data controls |
+
+---
+
+## 10. Quickstart & Deployment
+
+### Method A: Zero-Config Local Development (SQLite)
+
+Run all three services locally with zero external database setup:
+
+#### 1. Clone & Start the NestJS Backend (`http://localhost:3000`)
+
 ```bash
 git clone https://github.com/ke961/AI-Powered-Recruitment-HR-Management-System.git
-cd "AI-Powered-Recruitment-HR-Management-System"
-```
+cd "AI-Powered-Recruitment-HR-Management-System/backend"
 
-#### Step 2: Initialize & Start Backend (NestJS)
-```bash
-cd backend
 npm install
-npm run prisma db push
-npm run prisma db seed
+npm run prisma -- db push
+npm run seed
 npm run start:dev
 ```
-*Backend runs on `http://localhost:3000` (Swagger docs available at `http://localhost:3000/api/docs`).*
 
-#### Step 3: Initialize & Start AI Engine (FastAPI)
-Open a new terminal window:
+#### 2. Start the FastAPI AI Microservice (`http://localhost:8000`)
+
+Open a second terminal:
+
 ```bash
-cd ai-service
+cd "AI-Powered-Recruitment-HR-Management-System/ai-service"
 python -m venv venv
 
-# On Windows:
-.\venv\Scripts\activate
-# On macOS / Linux:
+# Windows PowerShell:
+.\venv\Scripts\Activate.ps1
+# macOS / Linux:
 source venv/bin/activate
 
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 ```
-*AI service runs on `http://localhost:8000` (Interactive docs at `http://localhost:8000/docs`).*
 
-#### Step 4: Initialize & Start Frontend (Next.js 15)
-Open a third terminal window:
+#### 3. Start the Next.js Frontend (`http://localhost:3001`)
+
+Open a third terminal:
+
 ```bash
-cd frontend
+cd "AI-Powered-Recruitment-HR-Management-System/frontend"
 npm install
 npm run dev
 ```
-*Open your browser and navigate to **`http://localhost:3001`**.*
+
+Visit **`http://localhost:3001`** in your browser.
 
 ---
 
-### Method B: Full-Stack Docker Compose (Production Parity)
+### Method B: Full-Stack Docker Compose (PostgreSQL 16 & Redis 7)
 
-Launch the entire ecosystem (PostgreSQL 16, Redis 7, FastAPI AI Engine, NestJS Backend, and Next.js 15 Frontend) in isolated containers with a single command:
+Run PostgreSQL 16, Redis 7, FastAPI AI, NestJS Backend, and Next.js 15 together:
 
 ```bash
 docker compose up --build
 ```
 
-#### Running Service Endpoints:
-- **Web Application**: `http://localhost:3001`
-- **Backend API Gateway**: `http://localhost:3000`
-- **Interactive Swagger Documentation**: `http://localhost:3000/api/docs`
-- **AI Microservice**: `http://localhost:8000`
-- **PostgreSQL Database**: `localhost:5432` (`hireflow_ai`)
-- **Redis Cache**: `localhost:6379`
+- **Web App**: `http://localhost:3001`
+- **Backend API & Swagger**: `http://localhost:3000/api` (`http://localhost:3000/api/docs`)
+- **AI Microservice**: `http://localhost:8000` (`http://localhost:8000/docs`)
+- **PostgreSQL / Redis**: `localhost:5432` / `localhost:6379`
 
-To stop all services:
-```bash
-docker compose down
-```
+Stop containers with `docker compose down`.
 
 ---
 
-## 🔑 Interactive Sandbox & Demo Credentials
+## 11. Seeded Sandbox Accounts & Walkthrough
 
-The database is pre-seeded with test accounts across all 4 system roles.
+`backend/prisma/seed.ts` seeds accounts for every role tier (also accessible from the navbar **Role Switcher** and landing/login sandbox cards):
 
-> **Universal Password for all Demo Accounts**: `Password123!`
+> **Demo Password**: `Password123!`
 
-| Role | Email Address | Ideal For Testing |
-| :--- | :--- | :--- |
-| **System Admin** | `admin@hireflow.ai` | Complete unrestricted access: departments, compliance, all ATS & HRIS modules |
-| **Recruiter** | `recruiter@hireflow.ai` | Managing jobs, drag-and-drop Kanban, AI screening, scheduling, offer generation |
-| **Hiring Manager** | `manager@hireflow.ai` | Evaluating candidates, submitting interview scorecards, reviewing department offers |
-| **Candidate** | `alex.chen@hireflow.ai` | Browsing job board, tracking applications, reviewing & accepting job offers |
+| Role | Name | Email | Focus Area |
+| :--- | :--- | :--- | :--- |
+| `ADMIN` | Sarah Vance | `admin@hireflow.ai` | Full platform governance, departments, GDPR logs, analytics, ATS & HRIS |
+| `RECRUITER` | Marcus Sterling | `recruiter@hireflow.ai` | Requisitions, Kanban pipeline, AI screening, interview scheduling & offers |
+| `HIRING_MANAGER` | Elena Rostova | `manager@hireflow.ai` | Pipeline review, interview scorecards, department approvals |
+| `CANDIDATE` | Alex Chen | `alex.chen@hireflow.ai` | Job search, resume upload, status tracking & offer acceptance |
 
-### Recommended End-to-End Test Walkthrough
-1. **Visit Job Board**: Go to `http://localhost:3001/jobs` as a visitor or candidate.
-2. **Apply with CV**: Select **Senior Full-Stack Engineer** and submit an application with a PDF/Word resume.
-3. **Recruiter Review**: Log in as `recruiter@hireflow.ai` at `http://localhost:3001/login` (or use the 1-click switcher).
-4. **Inspect Pipeline**: Navigate to `http://localhost:3001/pipeline` to view the candidate in the `APPLIED` column.
-5. **AI Resume Screening**: Click **"AI Screen"** to trigger explainable analysis. Inspect the matched vs. missing skills modal.
-6. **Schedule Interview**: Advance candidate to `INTERVIEW_SCHEDULED` and assign an interview slot.
-7. **Scorecard Submission**: Log in as `manager@hireflow.ai`, evaluate candidate competency ratings (1–5), and submit a `HIRE` recommendation.
-8. **Extend Offer**: Log back in as `recruiter@hireflow.ai`, create an offer letter at `/dashboard/offers`.
-9. **Candidate Signs Offer**: Log in as `alex.chen@hireflow.ai` at `/candidate/applications` and click **"Accept Offer"**.
-10. **1-Click Conversion to Employee**: As Recruiter, click **"Convert to Employee"**. Alex Chen is instantly created as an active staff member in the `/dashboard/employees` directory and assigned onboarding tasks.
+### End-to-End Verification Flow
+
+1. Open `/jobs`, select an open role, upload a `.pdf`/`.docx` resume, and submit an application.
+2. Switch to **Recruiter** via `/login` or the navbar **Role Switcher** and open `/pipeline`.
+3. Click the candidate card to trigger or inspect **Explainable AI** skill matching and log **Approve** or **Override**.
+4. Move the candidate across stages (`SCREENING` → `SHORTLISTED` → `INTERVIEW`), schedule a session at `/dashboard/interviews`, and submit a scorecard.
+5. Create and dispatch an offer at `/dashboard/offers`.
+6. Switch to **Candidate** (`/candidate/applications`) and accept the offer—Alex Chen is automatically converted into an active employee record visible in `/dashboard/employees` and `/dashboard/onboarding`.
 
 ---
 
-## 🧪 Testing & Quality Assurance
+## 12. Testing & Verification
 
-HireFlow AI includes dedicated test suites for both services and the frontend build pipeline.
-
-### 1. Backend Integration Smoke Test
-Tests database seeding, JWT authentication, job postings, candidate applications, interview scorecards, and offer workflows:
-```bash
-cd backend
-node --experimental-strip-types test/smoke-test.ts
-```
-*Expected Result: `100% Passed (All 16 functional integration checks verified)`.*
-
-### 2. AI Microservice Unit & Parsing Test
-Validates PDF/DOCX text extraction, keyword extraction, and heuristic scoring:
-```bash
-cd ai-service
-python test_ai_service.py
-```
-*Expected Result: `OK (All unit checks and NLP extraction tests passing)`.*
-
-### 3. Frontend Production Build Verification
-Verifies TypeScript compilation, route bundling, and Tailwind CSS tree-shaking:
-```bash
-cd frontend
-npm run build
-```
-*Expected Result: `Generating static pages (18/18) ✓ Final exit code: 0`.*
+- **Backend Integration Smoke Test**:
+  ```bash
+  cd backend
+  npm run build
+  npm test
+  ```
+- **AI Microservice Unit Tests**:
+  ```bash
+  cd ai-service
+  python test_ai_service.py
+  ```
+- **Frontend Typecheck & Production Build**:
+  ```bash
+  cd frontend
+  node node_modules/typescript/bin/tsc --noEmit
+  npm run build
+  ```
 
 ---
 
-## 🔒 Security, Hardening & Compliance
+## 13. Security, Compliance & Troubleshooting
 
-- **Role Guard Isolation**: All sensitive mutations are guarded by NestJS `@Roles()` decorators with automated payload validation via `class-validator`.
-- **Sanitized Multi-Part Uploads**: File uploads are restricted by MIME type (`application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`) and capped at 10MB to prevent denial-of-service vectors.
-- **SQL Injection Prevention**: All queries are parameterized and typed end-to-end via Prisma ORM.
-- **Cross-Origin Resource Sharing (CORS)**: Configured for whitelist origins with preflight protection.
-- **Audit Logging**: Sensitive operations (e.g. AI score overrides, salary adjustments, offer extensions) record immutable audit entries with timestamps and user IDs.
-
----
-
-## ❓ Troubleshooting & FAQs
-
-### Q1: The backend command gives `Cannot find module ... nest.js` on Windows
-**Cause**: If your directory path contains an ampersand (`&`) or space, standard Windows command shell scripts may split the command.
-**Solution**: Run scripts using direct node invocation:
-```bash
-node node_modules/@nestjs/cli/bin/nest.js start --watch
-```
-*(All `package.json` scripts in this repository are already configured with robust, quote-safe node executions).*
-
-### Q2: Port 3000, 3001, or 8000 is already in use
-**Solution**: Change the assigned port in your `.env` file or terminate the orphaned process:
-```powershell
-# Windows PowerShell:
-Get-Process -Id (Get-NetTCPConnection -LocalPort 3000).OwningProcess | Stop-Process
-```
-
-### Q3: How do I switch the backend from SQLite to PostgreSQL?
-1. Open `backend/.env`.
-2. Change `DATABASE_URL` to your PostgreSQL connection string:
-   ```ini
-   DATABASE_URL="postgresql://user:password@localhost:5432/hireflow_ai?schema=public"
-   ```
-3. Copy `backend/prisma/schema.postgresql.prisma` to `backend/prisma/schema.prisma` (or change `provider = "postgresql"`).
-4. Run:
-   ```bash
-   npx prisma db push
-   npx prisma db seed
-   ```
+- **Strict Validation & Guards**: Global NestJS `ValidationPipe` (`whitelist`, `transform`, `forbidNonWhitelisted`), `@Roles()` authorization decorators, and parameterized Prisma queries.
+- **Upload Safety**: Resume uploads validate allowed document formats (`.pdf`, `.doc`, `.docx`) and enforce file size limits.
+- **Auditability & Privacy**: AI overrides, stage transitions, offers, leave decisions, and GDPR export/deletion requests are persisted to `AuditLog` and `DataExportRequest`.
+- **Windows Path Note (`&`)**: If running scripts inside a directory path containing `&` (such as `AI-Powered Recruitment & HR Management System`), package scripts invoke binaries directly via `node node_modules/...` to prevent Windows shell command splitting.
+- **Port Conflict**: If ports `3000`, `3001`, or `8000` are busy on Windows, inspect owning processes with `Get-NetTCPConnection -LocalPort <port>`.
 
 ---
 
-## 📄 License & Acknowledgments
+## 14. License
 
-This project is open-source software licensed under the **[MIT License](LICENSE)**.
-
-Built with dedication for modern talent acquisition leaders and human resource practitioners seeking an ethical, explainable, and unified recruitment operating system.
+Licensed under the **[MIT License](LICENSE)**.
