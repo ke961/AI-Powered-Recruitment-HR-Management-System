@@ -1,7 +1,9 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { api, User } from '@/lib/api';
+import { useToast } from '@/context/toast-context';
 
 interface AuthContextType {
   user: User | null;
@@ -23,6 +25,8 @@ export const DEMO_CREDENTIALS = {
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const toast = useToast();
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -50,6 +54,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('hireflow_user', JSON.stringify(res.user));
       setToken(res.accessToken);
       setUser(res.user);
+      toast.success(
+        `Welcome back, ${res.user.firstName}!`,
+        `Signed in as ${res.user.role.toLowerCase().replace('_', ' ')}`,
+      );
+    } catch (err: any) {
+      toast.error('Authentication failed', err.message || 'Check your credentials and try again.');
+      throw err;
     } finally {
       setIsLoading(false);
     }
@@ -67,7 +78,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem('hireflow_user');
     setToken(null);
     setUser(null);
-    window.location.href = '/login';
+    toast.info('Signed out', 'Your session has been securely closed.');
+    router.push('/login');
   };
 
   const refreshUser = async () => {
