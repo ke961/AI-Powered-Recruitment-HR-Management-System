@@ -9,7 +9,9 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { RegisterDto } from './dto/register.dto.js';
-import { LoginDto, ForgotPasswordDto, ResetPasswordDto } from './dto/login.dto.js';
+import { LoginDto } from './dto/login.dto.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { Role } from '../../common/enums/index.js';
 import { randomUUID } from 'crypto';
 
