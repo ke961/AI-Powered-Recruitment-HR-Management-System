@@ -44,14 +44,14 @@ export default function InterviewsPage() {
   const filteredInterviews = interviews.filter((i) => statusFilter === 'ALL' || i.status === statusFilter);
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row bg-slate-50 min-h-[calc(100vh-4rem)]">
+    <div className="flex-1 flex flex-col md:flex-row bg-[#07090e] min-h-[calc(100vh-4rem)]">
       <DashboardSidebar />
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Interview Coordination & Scorecards</h1>
-            <p className="text-xs text-slate-500 mt-1">
+            <h1 className="text-2xl font-extrabold text-white tracking-tight">Interview Coordination &amp; Scorecards</h1>
+            <p className="text-xs text-slate-400 mt-1">
               Multi-round calendar scheduling, Google Meet links, structured evaluation scorecards, and hiring recommendations.
             </p>
           </div>
@@ -59,7 +59,7 @@ export default function InterviewsPage() {
           <button
             type="button"
             onClick={() => setShowScheduleModal(true)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition btn-press"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl btn-shimmer font-semibold text-xs btn-press"
           >
             <Plus className="w-4 h-4" />
             Schedule Interview Round
@@ -73,10 +73,10 @@ export default function InterviewsPage() {
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition btn-press ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition tabular-nums btn-press ${
                 statusFilter === st
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                  ? 'bg-brand-600 text-white shadow-glow'
+                  : 'bg-slate-900 text-slate-300 border border-slate-800 hover:bg-slate-800'
               }`}
             >
               {st} ({st === 'ALL' ? interviews.length : interviews.filter((i) => i.status === st).length})
@@ -87,15 +87,15 @@ export default function InterviewsPage() {
         {loading ? (
           <CardGridSkeleton count={6} />
         ) : filteredInterviews.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 animate-fade-in">
-            <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <div className="text-base font-bold text-slate-800">No interviews match this filter</div>
-            <p className="text-xs text-slate-500 mt-1">
+          <div className="text-center py-20 bg-[#0d121f] rounded-3xl border border-slate-800 animate-spring-in">
+            <Calendar className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+            <div className="text-base font-bold text-white">No interviews match this filter</div>
+            <p className="text-xs text-slate-400 mt-1">
               Click &ldquo;Schedule Interview Round&rdquo; above to coordinate a candidate evaluation.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-stagger">
             {filteredInterviews.map((int) => (
               <InterviewCard
                 key={int.id}
