@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { CreateJobDto } from './dto/create-job.dto.js';
-import { JobQueryDto, UpdateJobDto } from './dto/update-job.dto.js';
+import { UpdateJobDto } from './dto/update-job.dto.js';
+import { JobQueryDto } from './dto/job-query.dto.js';
 import { JobStatus } from '../../common/enums/index.js';
 
 @Injectable()
