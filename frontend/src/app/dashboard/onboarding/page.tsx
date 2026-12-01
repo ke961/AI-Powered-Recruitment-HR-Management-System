@@ -67,28 +67,28 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row bg-slate-50 min-h-[calc(100vh-4rem)]">
+    <div className="flex-1 flex flex-col md:flex-row bg-[#07090e] min-h-[calc(100vh-4rem)]">
       <DashboardSidebar />
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Employee Onboarding Checklist</h1>
-            <p className="text-xs text-slate-500 mt-1">
+            <h1 className="text-2xl font-extrabold text-white tracking-tight">Employee Onboarding Checklist</h1>
+            <p className="text-xs text-slate-400 mt-1">
               Track joining formalities, IT provisioning, and compliance tasks for new hires.
             </p>
           </div>
 
           {employees.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-500">Employee:</span>
+              <span className="text-xs font-semibold text-slate-400">Employee:</span>
               <select
                 value={selectedEmpId}
                 onChange={(e) => {
                   setSelectedEmpId(e.target.value);
                   loadOnboarding(e.target.value, true);
                 }}
-                className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300 bg-white"
+                className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-100"
               >
                 {employees.map((emp) => (
                   <option key={emp.id} value={emp.id}>
@@ -103,10 +103,10 @@ export default function OnboardingPage() {
         {loading ? (
           <ListSkeleton count={3} />
         ) : !onboardingData || onboardingData.totalTasks === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 animate-fade-in">
-            <CheckSquare className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <div className="text-base font-bold text-slate-800">No onboarding tasks initialized</div>
-            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+          <div className="text-center py-20 bg-[#0d121f] rounded-3xl border border-slate-800 animate-spring-in">
+            <CheckSquare className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+            <div className="text-base font-bold text-white">No onboarding tasks initialized</div>
+            <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
               Initialize the standard 5-step onboarding checklist for this employee.
             </p>
             {selectedEmpId && (
@@ -125,7 +125,7 @@ export default function OnboardingPage() {
                     setInitializing(false);
                   }
                 }}
-                className="mt-4 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition btn-press disabled:opacity-50"
+                className="mt-4 px-4 py-2 rounded-xl btn-shimmer font-semibold text-xs inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
               >
                 {initializing && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Initialize Checklist
@@ -133,59 +133,59 @@ export default function OnboardingPage() {
             )}
           </div>
         ) : (
-          <div className="space-y-6 animate-fade-in">
+          <div className="space-y-6 animate-slide-up">
             {/* Progress Card */}
-            <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs">
+            <div className="bg-[#0d121f]/95 p-6 rounded-3xl border border-slate-800/90 shadow-xs">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                <span className="text-xs font-bold text-slate-200 uppercase tracking-wider">
                   Onboarding Completion Progress
                 </span>
-                <span className="text-sm font-extrabold text-brand-600">
+                <span className="text-sm font-extrabold text-brand-400 tabular-nums">
                   {onboardingData.progressPercent}% Completed
                 </span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+              <div className="w-full bg-slate-800 rounded-full h-3 overflow-hidden">
                 <div
-                  className="bg-brand-600 h-full rounded-full transition-all duration-500 ease-out"
+                  className="bg-gradient-to-r from-brand-600 via-brand-400 to-fuchsia-500 h-full rounded-full transition-all duration-500 ease-out"
                   style={{ width: `${onboardingData.progressPercent}%` }}
                 />
               </div>
-              <div className="mt-2 text-[11px] text-slate-400">
+              <div className="mt-2 text-[11px] text-slate-400 tabular-nums">
                 {onboardingData.completedTasks} of {onboardingData.totalTasks} items verified
               </div>
             </div>
 
             {/* Checklist items */}
-            <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs divide-y divide-slate-100">
+            <div className="bg-[#0d121f]/95 rounded-3xl border border-slate-800/90 overflow-hidden shadow-xs divide-y divide-slate-800/80 animate-stagger">
               {onboardingData.tasks.map((task: any) => (
                 <div
                   key={task.id}
                   onClick={() => handleToggle(task.id)}
-                  className="p-5 flex items-start justify-between gap-4 hover:bg-slate-50 transition cursor-pointer group"
+                  className="p-5 flex items-start justify-between gap-4 hover:bg-slate-800/40 transition cursor-pointer group"
                 >
                   <div className="flex items-start gap-3.5">
                     <div className="mt-0.5">
                       {task.isCompleted ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-600 animate-scale-in" />
+                        <CheckCircle2 className="w-5 h-5 text-emerald-400 animate-spring-in" />
                       ) : (
-                        <div className="w-5 h-5 rounded-lg border-2 border-slate-300 group-hover:border-brand-500 transition" />
+                        <div className="w-5 h-5 rounded-lg border-2 border-slate-700 group-hover:border-brand-400 transition" />
                       )}
                     </div>
                     <div>
                       <div
                         className={`text-sm font-bold transition-colors ${
-                          task.isCompleted ? 'line-through text-slate-400' : 'text-slate-900'
+                          task.isCompleted ? 'line-through text-slate-500' : 'text-slate-100'
                         }`}
                       >
                         {task.title}
                       </div>
                       {task.description && (
-                        <p className="text-xs text-slate-500 mt-0.5">{task.description}</p>
+                        <p className="text-xs text-slate-400 mt-0.5">{task.description}</p>
                       )}
                     </div>
                   </div>
 
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 border border-slate-800 text-slate-300">
                     {task.category}
                   </span>
                 </div>
