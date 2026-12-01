@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuth, DEMO_CREDENTIALS } from '@/context/auth-context';
+import { useAuth } from '@/context/auth-context';
+import { DEMO_CREDENTIALS, DemoRoleKey } from '@/constants/demo-credentials';
 import { useToast } from '@/context/toast-context';
 import { api } from '@/lib/api';
 import {
@@ -19,6 +20,7 @@ import {
   Menu,
   X,
   Loader2,
+  ShieldCheck,
 } from 'lucide-react';
 
 export function Navbar() {
@@ -46,14 +48,12 @@ export function Navbar() {
     }
   }, [user]);
 
-  // Close menus automatically when route changes
   useEffect(() => {
     setShowNotifications(false);
     setShowDemoMenu(false);
     setMobileMenuOpen(false);
   }, [pathname]);
 
-  // Click-outside & Escape handler for dropdown menus
   useEffect(() => {
     const handlePointerDown = (e: MouseEvent) => {
       if (demoMenuRef.current && !demoMenuRef.current.contains(e.target as Node)) {
@@ -79,16 +79,12 @@ export function Navbar() {
     };
   }, []);
 
-  const handleQuickDemoSwitch = async (roleKey: keyof typeof DEMO_CREDENTIALS) => {
+  const handleQuickDemoSwitch = async (roleKey: DemoRoleKey) => {
     setSwitchingRole(roleKey);
     try {
       await demoLogin(roleKey);
       setShowDemoMenu(false);
-      if (roleKey === 'CANDIDATE') {
-        router.push('/candidate/applications');
-      } else {
-        router.push('/dashboard');
-      }
+      router.push(roleKey === 'CANDIDATE' ? '/candidate/applications' : '/dashboard');
     } catch {
       // toast handled in AuthProvider
     } finally {
@@ -97,6 +93,8 @@ export function Navbar() {
   };
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const profileHref = user?.role === 'CANDIDATE' ? '/candidate/applications' : '/dashboard/profile';
+  const initials = user ? `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() : '';
 
   const navLinks = [
     {
@@ -108,7 +106,7 @@ export function Navbar() {
     },
     {
       href: '/dashboard',
-      label: 'HR Dashboard',
+      label: 'HR Intelligence',
       icon: LayoutDashboard,
       active: pathname.startsWith('/dashboard'),
       show: !!user?.role && user.role !== 'CANDIDATE',
@@ -130,10 +128,10 @@ export function Navbar() {
   ].filter((link) => link.show);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/90 transition-colors">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Brand Logo */}
+          {/* Brand */}
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -146,43 +144,43 @@ export function Navbar() {
 
             <Link href="/" className="flex items-center gap-2.5 group">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
-                <Sparkles className="w-5 h-5" />
+                <Sparkles className="w-4 h-4" />
               </div>
-              <div>
-                <span className="text-lg font-bold tracking-tight text-slate-900">
+              <div className="flex items-center">
+                <span className="text-lg font-bold tracking-tight text-slate-950">
                   HireFlow<span className="text-brand-600">.ai</span>
                 </span>
-                <span className="hidden sm:inline-block ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-brand-50 text-brand-700 rounded border border-brand-200">
-                  HR ATS
+                <span className="hidden sm:inline-block ml-2 px-1.5 py-0.5 text-[10px] font-bold tracking-wider uppercase bg-slate-100 text-slate-600 rounded-md border border-slate-200">
+                  Enterprise
                 </span>
               </div>
             </Link>
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1.5">
+          <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
               const Icon = link.icon;
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-all duration-150 btn-press ${
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 btn-press ${
                     link.active
-                      ? 'bg-brand-50 text-brand-700 font-semibold shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="w-3.5 h-3.5" />
                   {link.label}
                 </Link>
               );
             })}
           </nav>
 
-          {/* Right Action Menu */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            {/* Demo Role Switcher */}
+          {/* Right Action Controls */}
+          <div className="flex items-center gap-2.5">
+            {/* Role Sandbox Switcher */}
             <div className="relative" ref={demoMenuRef}>
               <button
                 type="button"
@@ -190,49 +188,59 @@ export function Navbar() {
                   setShowDemoMenu((prev) => !prev);
                   setShowNotifications(false);
                 }}
-                className="flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition shadow-xs btn-press"
+                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200/90 transition btn-press"
               >
-                <span>Demo Accounts</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-brand-600" />
+                <span className="hidden sm:inline">Role Switcher</span>
+                <span className="sm:hidden">Roles</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-amber-700 transition-transform duration-200 ${
+                  className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
                     showDemoMenu ? 'rotate-180' : ''
                   }`}
                 />
               </button>
 
               {showDemoMenu && (
-                <div className="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 animate-slide-down">
-                  <div className="px-3.5 py-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                    Quick Role Sign-In
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 animate-slide-down">
+                  <div className="px-3.5 py-2 border-b border-slate-100">
+                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                      Workspace Role Preview
+                    </div>
                   </div>
-                  {Object.entries(DEMO_CREDENTIALS).map(([roleKey, creds]) => {
-                    const isBusy = switchingRole === roleKey;
-                    const isCurrent = user?.email === creds.email;
-                    return (
-                      <button
-                        key={roleKey}
-                        type="button"
-                        disabled={!!switchingRole}
-                        onClick={() => handleQuickDemoSwitch(roleKey as keyof typeof DEMO_CREDENTIALS)}
-                        className={`w-full text-left px-3.5 py-2 text-xs hover:bg-slate-50 flex items-center justify-between transition ${
-                          isCurrent ? 'bg-brand-50/70 text-brand-700' : 'text-slate-700'
-                        }`}
-                      >
-                        <span className="font-semibold flex items-center gap-1.5">
-                          {isBusy && <Loader2 className="w-3 h-3 animate-spin text-brand-600" />}
-                          {creds.label}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-mono">
-                          {isCurrent ? 'Active' : roleKey}
-                        </span>
-                      </button>
-                    );
-                  })}
+                  <div className="py-1">
+                    {Object.entries(DEMO_CREDENTIALS).map(([roleKey, creds]) => {
+                      const isBusy = switchingRole === roleKey;
+                      const isCurrent = user?.email === creds.email;
+                      return (
+                        <button
+                          key={roleKey}
+                          type="button"
+                          disabled={!!switchingRole}
+                          onClick={() => handleQuickDemoSwitch(roleKey as DemoRoleKey)}
+                          className={`w-full text-left px-3.5 py-2 text-xs hover:bg-slate-50 flex items-center justify-between transition ${
+                            isCurrent ? 'bg-brand-50/70 text-brand-700 font-semibold' : 'text-slate-700'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2 truncate pr-2">
+                            {isBusy && <Loader2 className="w-3 h-3 animate-spin text-brand-600" />}
+                            <span className="truncate">{creds.label}</span>
+                          </span>
+                          <span
+                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                              isCurrent ? 'bg-brand-100 text-brand-700' : 'text-slate-400 bg-slate-100'
+                            }`}
+                          >
+                            {isCurrent ? 'ACTIVE' : roleKey}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* Notifications Button */}
+            {/* Notifications */}
             {user && (
               <div className="relative" ref={notifMenuRef}>
                 <button
@@ -241,19 +249,21 @@ export function Navbar() {
                     setShowNotifications((prev) => !prev);
                     setShowDemoMenu(false);
                   }}
-                  className="relative p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition btn-press"
+                  className="relative p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition btn-press"
                   title="Notifications"
                 >
                   <Bell className="w-4 h-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white animate-pulse" />
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-rose-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center ring-2 ring-white tabular-nums">
+                      {unreadCount}
+                    </span>
                   )}
                 </button>
 
                 {showNotifications && (
                   <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-50 animate-slide-down">
                     <div className="px-4 py-2 border-b border-slate-100 flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800">Notifications ({unreadCount} new)</span>
+                      <span className="text-xs font-bold text-slate-900">Notifications ({unreadCount} unread)</span>
                       <button
                         type="button"
                         onClick={async () => {
@@ -290,7 +300,7 @@ export function Navbar() {
                           href="/dashboard/notifications"
                           className="text-[11px] font-semibold text-brand-600 hover:underline"
                         >
-                          View all in Notification Center &rarr;
+                          Open Notification Center &rarr;
                         </Link>
                       </div>
                     )}
@@ -299,21 +309,26 @@ export function Navbar() {
               </div>
             )}
 
-            {/* User Profile or Login */}
+            {/* Account Pill */}
             {user ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-                <Link href="/dashboard/profile" className="hidden sm:block text-right group">
-                  <div className="text-xs font-semibold text-slate-800 group-hover:text-brand-600 transition">
-                    {user.firstName} {user.lastName}
+              <div className="flex items-center gap-2 pl-2.5 border-l border-slate-200">
+                <Link href={profileHref} className="flex items-center gap-2 group">
+                  <div className="w-8 h-8 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center group-hover:bg-brand-600 transition">
+                    {initials}
                   </div>
-                  <div className="text-[10px] text-slate-500 capitalize">
-                    {user.role.toLowerCase().replace('_', ' ')}
+                  <div className="hidden sm:block text-left">
+                    <div className="text-xs font-semibold text-slate-900 group-hover:text-brand-600 transition leading-tight">
+                      {user.firstName} {user.lastName}
+                    </div>
+                    <div className="text-[10px] text-slate-500 capitalize">
+                      {user.role.toLowerCase().replace('_', ' ')}
+                    </div>
                   </div>
                 </Link>
                 <button
                   type="button"
                   onClick={logout}
-                  className="p-1.5 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 transition btn-press"
+                  className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition btn-press"
                   title="Sign Out"
                 >
                   <LogOut className="w-4 h-4" />
@@ -322,7 +337,7 @@ export function Navbar() {
             ) : (
               <Link
                 href="/login"
-                className="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-brand-600 text-white hover:bg-brand-700 shadow-xs transition btn-press"
+                className="flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition btn-press"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 Sign In
@@ -332,7 +347,7 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Smooth Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 animate-slide-down shadow-lg">
           {navLinks.map((link) => {
@@ -343,8 +358,8 @@ export function Navbar() {
                 href={link.href}
                 className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
                   link.active
-                    ? 'bg-brand-50 text-brand-700 font-semibold'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'bg-slate-900 text-white font-semibold'
+                    : 'text-slate-600 hover:text-slate-950 hover:bg-slate-100'
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -354,11 +369,11 @@ export function Navbar() {
           })}
           {user && (
             <Link
-              href="/dashboard/profile"
+              href={profileHref}
               className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100"
             >
               <UserCheck className="w-4 h-4" />
-              My Profile ({user.firstName})
+              Account ({user.firstName})
             </Link>
           )}
         </div>
