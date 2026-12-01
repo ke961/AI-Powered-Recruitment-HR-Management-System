@@ -1,0 +1,22 @@
+export enum InterviewType {
+  SCREENING = 'SCREENING',
+  TECHNICAL = 'TECHNICAL',
+  BEHAVIORAL = 'BEHAVIORAL',
+  HR = 'HR',
+  FINAL = 'FINAL',
+}
+
+export enum InterviewStatus {
+  SCHEDULED = 'SCHEDULED',
+  COMPLETED = 'COMPLETED',
+  CANCELLED = 'CANCELLED',
+  RESCHEDULED = 'RESCHEDULED',
+}
+
+export enum Recommendation {
+  STRONG_HIRE = 'STRONG_HIRE',
+  HIRE = 'HIRE',
+  NEUTRAL = 'NEUTRAL',
+  NO_HIRE = 'NO_HIRE',
+  STRONG_NO_HIRE = 'STRONG_NO_HIRE',
+}
