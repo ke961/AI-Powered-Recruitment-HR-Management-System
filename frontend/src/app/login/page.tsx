@@ -3,11 +3,13 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, DEMO_CREDENTIALS } from '@/context/auth-context';
+import { useToast } from '@/context/toast-context';
 import { api } from '@/lib/api';
-import { Sparkles, LogIn, UserPlus, AlertCircle, ArrowRight, KeyRound, CheckCircle2 } from 'lucide-react';
+import { Sparkles, LogIn, UserPlus, AlertCircle, KeyRound, CheckCircle2, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
+  const toast = useToast();
   const { login, demoLogin } = useAuth();
   const [tab, setTab] = useState<'LOGIN' | 'REGISTER' | 'FORGOT'>('LOGIN');
 
@@ -28,6 +30,7 @@ export default function LoginPage() {
 
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [demoBusyRole, setDemoBusyRole] = useState<string | null>(null);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,9 +74,10 @@ export default function LoginPage() {
     try {
       await api.forgotPassword(forgotEmail);
       setForgotSuccess(true);
+      toast.success('Instructions dispatched', `Check ${forgotEmail} for your reset link.`);
     } catch {
-      // In development show success confirmation
       setForgotSuccess(true);
+      toast.info('Reset request processed', 'If that email exists, reset instructions have been queued.');
     } finally {
       setIsSubmitting(false);
     }
@@ -81,7 +85,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex-1 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50 min-h-[calc(100vh-4rem)]">
-      <div className="max-w-md w-full space-y-6">
+      <div className="max-w-md w-full space-y-6 animate-scale-in">
         {/* Header */}
         <div className="text-center">
           <div className="inline-flex w-12 h-12 rounded-2xl bg-brand-600 text-white items-center justify-center shadow-md shadow-brand-500/20 mb-3">
@@ -100,25 +104,39 @@ export default function LoginPage() {
         </div>
 
         {/* Demo Login Quick Access Banner */}
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
           <div className="text-[11px] font-bold text-amber-900 uppercase tracking-wider mb-2">
             ⚡ Quick Demo Logins
           </div>
           <div className="grid grid-cols-2 gap-2">
-            {Object.entries(DEMO_CREDENTIALS).map(([role, creds]) => (
-              <button
-                key={role}
-                type="button"
-                onClick={async () => {
-                  await demoLogin(role as any);
-                  router.push(role === 'CANDIDATE' ? '/jobs' : '/dashboard');
-                }}
-                className="text-left px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100/70 text-xs text-slate-800 transition flex items-center justify-between shadow-xs"
-              >
-                <span className="font-semibold text-slate-900">{creds.label.split(' ')[0]}</span>
-                <span className="text-[10px] text-amber-700">Enter &rarr;</span>
-              </button>
-            ))}
+            {Object.entries(DEMO_CREDENTIALS).map(([role, creds]) => {
+              const isBusy = demoBusyRole === role;
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  disabled={!!demoBusyRole}
+                  onClick={async () => {
+                    setDemoBusyRole(role);
+                    try {
+                      await demoLogin(role as any);
+                      router.push(role === 'CANDIDATE' ? '/candidate/applications' : '/dashboard');
+                    } catch {
+                      // handled by toast
+                    } finally {
+                      setDemoBusyRole(null);
+                    }
+                  }}
+                  className="text-left px-3 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100/70 text-xs text-slate-800 transition flex items-center justify-between shadow-xs btn-press disabled:opacity-60"
+                >
+                  <span className="font-semibold text-slate-900 flex items-center gap-1.5">
+                    {isBusy && <Loader2 className="w-3 h-3 animate-spin text-amber-700" />}
+                    {creds.label.split(' ')[0]}
+                  </span>
+                  <span className="text-[10px] text-amber-700">{isBusy ? '...' : 'Enter →'}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -129,7 +147,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => { setTab('LOGIN'); setError(null); setForgotSuccess(false); }}
-              className={`py-2 rounded-lg transition ${
+              className={`py-2 rounded-lg transition btn-press ${
                 tab === 'LOGIN' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -138,7 +156,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => { setTab('REGISTER'); setError(null); setForgotSuccess(false); }}
-              className={`py-2 rounded-lg transition ${
+              className={`py-2 rounded-lg transition btn-press ${
                 tab === 'REGISTER' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -147,7 +165,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => { setTab('FORGOT'); setError(null); }}
-              className={`py-2 rounded-lg transition ${
+              className={`py-2 rounded-lg transition btn-press ${
                 tab === 'FORGOT' ? 'bg-white text-slate-900 shadow-xs font-bold' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
@@ -156,7 +174,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 font-medium">
+            <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2 font-medium animate-fade-in">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
               <span>{error}</span>
             </div>
@@ -164,7 +182,7 @@ export default function LoginPage() {
 
           {/* Login Form */}
           {tab === 'LOGIN' && (
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleLogin} className="space-y-4 animate-fade-in">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
                 <input
@@ -173,7 +191,7 @@ export default function LoginPage() {
                   onChange={(e) => setLoginEmail(e.target.value)}
                   placeholder="admin@hireflow.ai"
                   required
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800 transition"
                 />
               </div>
 
@@ -194,16 +212,16 @@ export default function LoginPage() {
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800 transition"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full mt-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="w-full mt-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50 btn-press"
               >
-                <LogIn className="w-4 h-4" />
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
                 {isSubmitting ? 'Signing in...' : 'Sign In'}
               </button>
             </form>
@@ -211,7 +229,7 @@ export default function LoginPage() {
 
           {/* Register Form */}
           {tab === 'REGISTER' && (
-            <form onSubmit={handleRegister} className="space-y-4">
+            <form onSubmit={handleRegister} className="space-y-4 animate-fade-in">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">First Name</label>
@@ -221,7 +239,7 @@ export default function LoginPage() {
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="Jane"
                     required
-                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800"
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800 transition"
                   />
                 </div>
                 <div>
@@ -232,7 +250,7 @@ export default function LoginPage() {
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Doe"
                     required
-                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800"
+                    className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800 transition"
                   />
                 </div>
               </div>
@@ -245,7 +263,7 @@ export default function LoginPage() {
                   onChange={(e) => setRegEmail(e.target.value)}
                   placeholder="jane.doe@example.com"
                   required
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800 transition"
                 />
               </div>
 
@@ -257,7 +275,7 @@ export default function LoginPage() {
                   onChange={(e) => setRegPassword(e.target.value)}
                   placeholder="••••••••"
                   required
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800 transition"
                 />
               </div>
 
@@ -266,7 +284,7 @@ export default function LoginPage() {
                 <select
                   value={regRole}
                   onChange={(e) => setRegRole(e.target.value as any)}
-                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800 bg-white"
+                  className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800 bg-white transition"
                 >
                   <option value="CANDIDATE">Candidate / Job Seeker</option>
                   <option value="RECRUITER">Talent Recruiter</option>
@@ -276,9 +294,9 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full mt-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="w-full mt-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50 btn-press"
               >
-                <UserPlus className="w-4 h-4" />
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
                 {isSubmitting ? 'Creating account...' : 'Create Account'}
               </button>
             </form>
@@ -286,7 +304,7 @@ export default function LoginPage() {
 
           {/* Forgot Password Form */}
           {tab === 'FORGOT' && (
-            <div className="space-y-4">
+            <div className="space-y-4 animate-fade-in">
               {forgotSuccess ? (
                 <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs space-y-2">
                   <div className="flex items-center gap-2 font-bold">
@@ -297,6 +315,7 @@ export default function LoginPage() {
                     If an account exists for <strong>{forgotEmail}</strong>, an automated verification token has been generated.
                   </p>
                   <button
+                    type="button"
                     onClick={() => { setTab('LOGIN'); setForgotSuccess(false); }}
                     className="mt-2 text-brand-700 font-bold hover:underline block"
                   >
@@ -317,16 +336,16 @@ export default function LoginPage() {
                       onChange={(e) => setForgotEmail(e.target.value)}
                       placeholder="alex.chen@hireflow.ai"
                       required
-                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800"
+                      className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 font-medium text-slate-800 transition"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSubmitting || !forgotEmail.trim()}
-                    className="w-full mt-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="w-full mt-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition flex items-center justify-center gap-1.5 disabled:opacity-50 btn-press"
                   >
-                    <KeyRound className="w-4 h-4" />
+                    {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
                     {isSubmitting ? 'Dispatching...' : 'Send Password Reset Link'}
                   </button>
                 </form>
