@@ -1,0 +1,16 @@
+export enum ApplicationStage {
+  APPLIED = 'APPLIED',
+  SCREENING = 'SCREENING',
+  SHORTLISTED = 'SHORTLISTED',
+  INTERVIEW = 'INTERVIEW',
+  OFFER = 'OFFER',
+  HIRED = 'HIRED',
+  REJECTED = 'REJECTED',
+  WITHDRAWN = 'WITHDRAWN',
+}
+
+export enum HumanReviewStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  OVERRIDDEN = 'OVERRIDDEN',
+}
