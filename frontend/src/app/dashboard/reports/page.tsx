@@ -2,10 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
+import { TableSkeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/context/toast-context';
 import { api } from '@/lib/api';
-import { FileSpreadsheet, Download, BarChart2, CheckCircle2 } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 export default function ReportsPage() {
+  const toast = useToast();
   const [report, setReport] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -16,13 +19,14 @@ export default function ReportsPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const downloadCsv = async (type: 'applications' | 'jobs') => {
+  const downloadCsv = (type: 'applications' | 'jobs') => {
     const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api'}/reports/export/${type}`;
     window.open(url, '_blank');
+    toast.success('Export started', `Downloading ${type} report as CSV.`);
   };
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row bg-slate-50">
+    <div className="flex-1 flex flex-col md:flex-row bg-slate-50 min-h-[calc(100vh-4rem)]">
       <DashboardSidebar />
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl">
@@ -36,15 +40,17 @@ export default function ReportsPage() {
 
           <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => downloadCsv('applications')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition shadow-xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition shadow-xs btn-press"
             >
               <Download className="w-3.5 h-3.5" />
               Export Applications (CSV)
             </button>
             <button
+              type="button"
               onClick={() => downloadCsv('jobs')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 text-white font-semibold text-xs hover:bg-slate-900 transition shadow-xs"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 text-white font-semibold text-xs hover:bg-slate-900 transition shadow-xs btn-press"
             >
               <Download className="w-3.5 h-3.5" />
               Export Jobs (CSV)
@@ -53,24 +59,24 @@ export default function ReportsPage() {
         </div>
 
         {loading ? (
-          <div className="text-center py-20 text-xs text-slate-400">Loading reports...</div>
+          <TableSkeleton rows={6} cols={3} />
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-8 animate-fade-in">
             {/* Overview Summary */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="bg-white p-5 rounded-2xl border border-slate-200">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 card-hover">
                 <div className="text-[11px] font-bold text-slate-400 uppercase">Total Published Jobs</div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-1">{report?.summary?.totalJobs || 0}</div>
               </div>
-              <div className="bg-white p-5 rounded-2xl border border-slate-200">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 card-hover">
                 <div className="text-[11px] font-bold text-slate-400 uppercase">Total Candidates Applied</div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-1">{report?.summary?.totalApplications || 0}</div>
               </div>
-              <div className="bg-white p-5 rounded-2xl border border-slate-200">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 card-hover">
                 <div className="text-[11px] font-bold text-slate-400 uppercase">Formal Offers Generated</div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-1">{report?.summary?.totalOffers || 0}</div>
               </div>
-              <div className="bg-white p-5 rounded-2xl border border-slate-200">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 card-hover">
                 <div className="text-[11px] font-bold text-slate-400 uppercase">Offers Accepted</div>
                 <div className="text-2xl font-extrabold text-emerald-600 mt-1">{report?.summary?.acceptedOffers || 0}</div>
               </div>
@@ -92,7 +98,7 @@ export default function ReportsPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-slate-700">
                   {report?.stageConversions?.map((row: any) => (
-                    <tr key={row.stage} className="hover:bg-slate-50/60">
+                    <tr key={row.stage} className="hover:bg-slate-50/60 transition">
                       <td className="px-6 py-3.5 font-bold text-slate-900">{row.stage}</td>
                       <td className="px-6 py-3.5 font-semibold">{row.count} candidates</td>
                       <td className="px-6 py-3.5 font-mono font-bold text-brand-600">{row.conversionRate}</td>
