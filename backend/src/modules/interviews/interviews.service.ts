@@ -1,10 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import {
-  ScheduleInterviewDto,
-  SubmitScorecardDto,
-  UpdateInterviewStatusDto,
-} from './dto/schedule-interview.dto.js';
+import { ScheduleInterviewDto } from './dto/schedule-interview.dto.js';
+import { UpdateInterviewStatusDto } from './dto/update-interview-status.dto.js';
+import { SubmitScorecardDto } from './dto/submit-scorecard.dto.js';
 import { ApplicationStage, InterviewStatus } from '../../common/enums/index.js';
 
 @Injectable()
