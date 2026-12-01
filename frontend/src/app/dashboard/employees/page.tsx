@@ -7,9 +7,9 @@ import { api } from '@/lib/api';
 import { Users, Mail, Building, Search, X, Calendar } from 'lucide-react';
 
 const STATUS_BADGE_MAP: Record<string, string> = {
-  ACTIVE: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  ON_LEAVE: 'bg-amber-50 text-amber-700 border-amber-200',
-  PROBATION: 'bg-brand-50 text-brand-700 border-brand-200',
+  ACTIVE: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+  ON_LEAVE: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+  PROBATION: 'bg-brand-500/15 text-brand-300 border-brand-500/35',
 };
 
 function getInitials(firstName?: string, lastName?: string): string {
