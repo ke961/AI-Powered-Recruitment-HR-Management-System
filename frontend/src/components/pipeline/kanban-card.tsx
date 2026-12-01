@@ -3,6 +3,7 @@
 import React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PIPELINE_STAGES } from '@/constants/pipeline';
+import { toStringArray } from '@/lib/formatters';
 import type { Application } from '@/types';
 
 interface KanbanCardProps {
@@ -33,6 +34,8 @@ export function KanbanCard({
     ? 'bg-amber-50 text-amber-700 border border-amber-200'
     : 'bg-rose-50 text-rose-700 border border-rose-200';
 
+  const skills = toStringArray(application.candidate?.skills);
+
   return (
     <div
       draggable={true}
@@ -58,9 +61,9 @@ export function KanbanCard({
 
       <div className="text-[11px] text-slate-500 line-clamp-1">{application.job?.title}</div>
 
-      {application.candidate?.skills && (
+      {skills.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
-          {application.candidate.skills.slice(0, 3).map((s) => (
+          {skills.slice(0, 3).map((s) => (
             <span key={s} className="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] text-slate-600 font-medium">
               {s}
             </span>

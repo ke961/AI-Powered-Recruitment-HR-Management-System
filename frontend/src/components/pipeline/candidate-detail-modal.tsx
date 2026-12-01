@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
+import { toStringArray } from '@/lib/formatters';
 import type { Application } from '@/types';
 
 interface CandidateDetailModalProps {
@@ -37,6 +38,9 @@ export function CandidateDetailModal({
   isScreeningRunning,
 }: CandidateDetailModalProps) {
   const [notesInput, setNotesInput] = useState('');
+
+  const matchedSkills = toStringArray(application?.aiAnalysis?.skillsMatched);
+  const missingSkills = toStringArray(application?.aiAnalysis?.skillsMissing);
 
   const handleSaveNote = async () => {
     if (!notesInput.trim()) return;
@@ -114,10 +118,10 @@ export function CandidateDetailModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
                   <div className="font-bold text-emerald-700 mb-1.5 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Matched Skills ({application.aiAnalysis.skillsMatched?.length || 0})
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Matched Skills ({matchedSkills.length})
                   </div>
                   <div className="flex flex-wrap gap-1">
-                    {application.aiAnalysis.skillsMatched?.map((s) => (
+                    {matchedSkills.map((s) => (
                       <span key={s} className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[11px] font-medium border border-emerald-200">
                         {s}
                       </span>
@@ -127,13 +131,13 @@ export function CandidateDetailModal({
 
                 <div>
                   <div className="font-bold text-amber-700 mb-1.5 flex items-center gap-1">
-                    <AlertTriangle className="w-3.5 h-3.5" /> Missing / Unverified Skills ({application.aiAnalysis.skillsMissing?.length || 0})
+                    <AlertTriangle className="w-3.5 h-3.5" /> Missing / Unverified Skills ({missingSkills.length})
                   </div>
                   <div className="flex flex-wrap gap-1">
-                    {application.aiAnalysis.skillsMissing?.length === 0 ? (
+                    {missingSkills.length === 0 ? (
                       <span className="text-slate-400 text-[11px]">All required skills verified</span>
                     ) : (
-                      application.aiAnalysis.skillsMissing?.map((s) => (
+                      missingSkills.map((s) => (
                         <span key={s} className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-medium border border-amber-200">
                           {s}
                         </span>
@@ -268,7 +272,7 @@ export function CandidateDetailModal({
                     AI Resume Screen Completed ({application.aiAnalysis.overallMatchScore}% match)
                   </span>
                   <div className="text-[11px] text-slate-400">
-                    Extracted {application.aiAnalysis.skillsMatched?.length || 0} matching skills
+                    Extracted {matchedSkills.length} matching skills
                   </div>
                 </div>
               )}

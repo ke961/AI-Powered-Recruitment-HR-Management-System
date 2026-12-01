@@ -372,24 +372,43 @@ export class ApplicationsService {
     return updated;
   }
 
-  private formatApplication(app: any) {
-    if (app.aiAnalysis) {
-      try {
-        if (typeof app.aiAnalysis.skillsMatched === 'string') {
-          app.aiAnalysis.skillsMatched = JSON.parse(app.aiAnalysis.skillsMatched);
+  private parseStringArray(value: unknown): string[] {
+    if (Array.isArray(value)) {
+      return value.map((v) => String(v).trim()).filter(Boolean);
+    }
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) return [];
+      if (trimmed.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) {
+            return parsed.map((v) => String(v).trim()).filter(Boolean);
+          }
+        } catch {
+          // Fall back to comma splitting
         }
-        if (typeof app.aiAnalysis.skillsMissing === 'string') {
-          app.aiAnalysis.skillsMissing = JSON.parse(app.aiAnalysis.skillsMissing);
-        }
-        if (typeof app.aiAnalysis.strengths === 'string') {
-          app.aiAnalysis.strengths = JSON.parse(app.aiAnalysis.strengths);
-        }
-        if (typeof app.aiAnalysis.redFlags === 'string') {
-          app.aiAnalysis.redFlags = JSON.parse(app.aiAnalysis.redFlags);
-        }
-      } catch (e) {
-        // Fallback gracefully if already parsed or raw
       }
+      return trimmed
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    return [];
+  }
+
+  private formatApplication(app: any) {
+    if (app.candidate && app.candidate.skills !== undefined) {
+      app.candidate.skills = this.parseStringArray(app.candidate.skills);
+    }
+    if (app.job && app.job.skills !== undefined) {
+      app.job.skills = this.parseStringArray(app.job.skills);
+    }
+    if (app.aiAnalysis) {
+      app.aiAnalysis.skillsMatched = this.parseStringArray(app.aiAnalysis.skillsMatched);
+      app.aiAnalysis.skillsMissing = this.parseStringArray(app.aiAnalysis.skillsMissing);
+      app.aiAnalysis.strengths = this.parseStringArray(app.aiAnalysis.strengths);
+      app.aiAnalysis.redFlags = this.parseStringArray(app.aiAnalysis.redFlags);
     }
     return app;
   }

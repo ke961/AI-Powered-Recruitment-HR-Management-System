@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '@/lib/api';
 import { PIPELINE_STAGES } from '@/constants/pipeline';
+import { toStringArray } from '@/lib/formatters';
 import { useToast } from '@/context/toast-context';
 import { PipelineSkeleton } from '@/components/ui/skeleton';
 import { KanbanCard } from '@/components/pipeline/kanban-card';
@@ -152,7 +153,7 @@ export default function PipelinePage() {
     if (!searchQuery.trim()) return true;
     const name = `${app.candidate?.user?.firstName || ''} ${app.candidate?.user?.lastName || ''}`.toLowerCase();
     const jobTitle = (app.job?.title || '').toLowerCase();
-    const skills = (app.candidate?.skills || []).join(' ').toLowerCase();
+    const skills = toStringArray(app.candidate?.skills).join(' ').toLowerCase();
     const q = searchQuery.toLowerCase();
     return name.includes(q) || jobTitle.includes(q) || skills.includes(q);
   });

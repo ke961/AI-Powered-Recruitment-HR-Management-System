@@ -3,9 +3,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Clock, DollarSign, MapPin } from 'lucide-react';
+import { toStringArray } from '@/lib/formatters';
 import type { JobPosting } from '@/types';
 
 export function JobCard({ job }: { job: JobPosting }) {
+  const skills = toStringArray(job.skills);
   return (
     <div className="bg-white rounded-3xl border border-slate-200 hover:border-brand-400 p-6 flex flex-col justify-between card-hover group">
       <div>
@@ -23,13 +25,13 @@ export function JobCard({ job }: { job: JobPosting }) {
         <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">{job.description}</p>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
-          {job.skills?.slice(0, 4).map((skill) => (
+          {skills.slice(0, 4).map((skill) => (
             <span key={skill} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">
               {skill}
             </span>
           ))}
-          {job.skills?.length > 4 && (
-            <span className="px-1.5 py-0.5 rounded text-[10px] text-slate-400">+{job.skills.length - 4} more</span>
+          {skills.length > 4 && (
+            <span className="px-1.5 py-0.5 rounded text-[10px] text-slate-400">+{skills.length - 4} more</span>
           )}
         </div>
       </div>

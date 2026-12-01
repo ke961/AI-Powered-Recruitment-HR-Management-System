@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { DetailSkeleton } from '@/components/ui/skeleton';
 import { ApplyJobModal } from '@/components/jobs/apply-job-modal';
+import { toStringArray } from '@/lib/formatters';
 import type { JobPosting } from '@/types';
 import { MapPin, DollarSign, ArrowLeft } from 'lucide-react';
 
@@ -104,7 +105,7 @@ export default function JobDetailPage() {
             <div>
               <h3 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2">Target Skills & Stack</h3>
               <div className="flex flex-wrap gap-2">
-                {job.skills?.map((skill) => (
+                {toStringArray(job.skills).map((skill) => (
                   <span key={skill} className="px-3 py-1 rounded-xl bg-slate-100 text-slate-800 text-xs font-medium">
                     {skill}
                   </span>
