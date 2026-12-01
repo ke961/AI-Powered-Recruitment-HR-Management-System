@@ -2,6 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
+import { Modal } from '@/components/ui/modal';
+import { CardGridSkeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/context/toast-context';
 import { api } from '@/lib/api';
 import {
   Calendar,
@@ -11,13 +14,12 @@ import {
   Award,
   Clock,
   User,
+  Loader2,
   XCircle,
-  RotateCcw,
-  AlertCircle,
-  Filter,
 } from 'lucide-react';
 
 export default function InterviewsPage() {
+  const toast = useToast();
   const [interviews, setInterviews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'>('ALL');
@@ -26,6 +28,8 @@ export default function InterviewsPage() {
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [selectedInterviewForScorecard, setSelectedInterviewForScorecard] = useState<any | null>(null);
   const [reschedulingInterview, setReschedulingInterview] = useState<any | null>(null);
+  const [cancellingInterview, setCancellingInterview] = useState<any | null>(null);
+  const [cancelReason, setCancelReason] = useState('');
 
   // Schedule form state
   const [applications, setApplications] = useState<any[]>([]);
@@ -49,11 +53,11 @@ export default function InterviewsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    loadData();
+    loadData(true);
   }, []);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (showSkeleton = false) => {
+    if (showSkeleton) setLoading(true);
     try {
       const [intList, appList] = await Promise.all([
         api.getInterviews(),
@@ -61,7 +65,9 @@ export default function InterviewsPage() {
       ]);
       setInterviews(intList || []);
       setApplications(appList || []);
-      if (appList?.length > 0) setSelectedAppId(appList[0].id);
+      if (appList?.length > 0 && !selectedAppId) setSelectedAppId(appList[0].id);
+    } catch (e: any) {
+      toast.error('Failed to load interviews', e.message);
     } finally {
       setLoading(false);
     }
@@ -81,9 +87,11 @@ export default function InterviewsPage() {
         notes,
       });
       setShowScheduleModal(false);
-      loadData();
-    } catch (e) {
-      console.error(e);
+      setNotes('');
+      toast.success('Interview scheduled', 'Calendar invite and meeting link dispatched.');
+      loadData(false);
+    } catch (e: any) {
+      toast.error('Scheduling failed', e.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -100,22 +108,33 @@ export default function InterviewsPage() {
         `Rescheduled to ${new Date(newScheduledAt).toLocaleString()} with link: ${newMeetingLink}`,
       );
       setReschedulingInterview(null);
-      loadData();
-    } catch (e) {
-      console.error(e);
+      toast.success('Interview rescheduled', 'Participants have been updated.');
+      loadData(false);
+    } catch (e: any) {
+      toast.error('Reschedule failed', e.message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleCancelInterview = async (interviewId: string) => {
-    const reason = prompt('Please enter the reason for cancelling this interview:');
-    if (reason === null) return;
+  const handleCancelSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cancellingInterview) return;
+    setIsSubmitting(true);
     try {
-      await api.updateInterviewStatus(interviewId, 'CANCELLED', reason || 'Cancelled by recruiter');
-      loadData();
-    } catch (e) {
-      console.error(e);
+      await api.updateInterviewStatus(
+        cancellingInterview.id,
+        'CANCELLED',
+        cancelReason.trim() || 'Cancelled by recruiter',
+      );
+      setCancellingInterview(null);
+      setCancelReason('');
+      toast.info('Interview cancelled', 'Status marked as cancelled in audit log.');
+      loadData(false);
+    } catch (e: any) {
+      toast.error('Cancellation failed', e.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -134,9 +153,10 @@ export default function InterviewsPage() {
       });
       setSelectedInterviewForScorecard(null);
       setFeedbackNotes('');
-      loadData();
-    } catch (e) {
-      console.error(e);
+      toast.success('Scorecard submitted!', `Recorded recommendation: ${recommendation}`);
+      loadData(false);
+    } catch (e: any) {
+      toast.error('Scorecard submission failed', e.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -160,25 +180,25 @@ export default function InterviewsPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowScheduleModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition"
-            >
-              <Plus className="w-4 h-4" />
-              Schedule Interview Round
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowScheduleModal(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition btn-press"
+          >
+            <Plus className="w-4 h-4" />
+            Schedule Interview Round
+          </button>
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-2 mb-6">
+        <div className="flex flex-wrap items-center gap-2 mb-6">
           <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Status:</span>
           {(['ALL', 'SCHEDULED', 'COMPLETED', 'CANCELLED'] as const).map((st) => (
             <button
               key={st}
+              type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition btn-press ${
                 statusFilter === st
                   ? 'bg-slate-900 text-white shadow-xs'
                   : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
@@ -190,9 +210,9 @@ export default function InterviewsPage() {
         </div>
 
         {loading ? (
-          <div className="text-center py-20 text-xs text-slate-400">Loading scheduled interviews...</div>
+          <CardGridSkeleton count={6} />
         ) : filteredInterviews.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200">
+          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 animate-fade-in">
             <Calendar className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <div className="text-base font-bold text-slate-800">No interviews match this filter</div>
             <p className="text-xs text-slate-500 mt-1">
@@ -200,11 +220,11 @@ export default function InterviewsPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
             {filteredInterviews.map((int) => (
               <div
                 key={int.id}
-                className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between"
+                className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col justify-between card-hover"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
@@ -257,10 +277,9 @@ export default function InterviewsPage() {
                     )}
                   </div>
 
-                  {/* Existing Scorecard Highlights */}
                   {int.scorecards && int.scorecards.length > 0 && (
                     <div className="mt-4 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-                      <div className="font-bold text-slate-900 mb-1 flex items-center gap-1 text-emerald-700">
+                      <div className="font-bold text-emerald-700 mb-1 flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                         Scorecard Submitted
                       </div>
@@ -276,37 +295,40 @@ export default function InterviewsPage() {
                   )}
                 </div>
 
-                {/* Card Actions */}
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                   {int.status === 'SCHEDULED' ? (
                     <>
                       <div className="flex items-center gap-1">
                         <button
+                          type="button"
                           onClick={() => {
                             setReschedulingInterview(int);
                             setNewScheduledAt(new Date(int.scheduledAt).toISOString().slice(0, 16));
                             setNewMeetingLink(int.meetingLink || '');
                           }}
-                          className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition"
-                          title="Reschedule Interview"
+                          className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition btn-press"
                         >
                           Reschedule
                         </button>
                         <button
-                          onClick={() => handleCancelInterview(int.id)}
-                          className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition"
-                          title="Cancel Interview"
+                          type="button"
+                          onClick={() => {
+                            setCancellingInterview(int);
+                            setCancelReason('');
+                          }}
+                          className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition btn-press"
                         >
                           Cancel
                         </button>
                       </div>
 
                       <button
+                        type="button"
                         onClick={() => setSelectedInterviewForScorecard(int)}
-                        className="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs flex items-center gap-1 shadow-xs transition"
+                        className="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs flex items-center gap-1 shadow-xs transition btn-press"
                       >
                         <Award className="w-3.5 h-3.5" />
-                        Submit Scorecard
+                        Scorecard
                       </button>
                     </>
                   ) : (
@@ -320,283 +342,313 @@ export default function InterviewsPage() {
           </div>
         )}
 
-        {/* Schedule Interview Modal */}
-        {showScheduleModal && (
-          <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="text-base font-bold text-slate-900">Schedule Interview Round</h3>
-                <button onClick={() => setShowScheduleModal(false)} className="text-slate-400 hover:text-slate-700 text-xl font-bold">
-                  &times;
-                </button>
-              </div>
-
-              <form onSubmit={handleSchedule} className="space-y-4 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Select Candidate Application</label>
-                  <select
-                    value={selectedAppId}
-                    onChange={(e) => setSelectedAppId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-800"
-                    required
-                  >
-                    {applications.map((app) => (
-                      <option key={app.id} value={app.id}>
-                        {app.candidate?.user?.firstName} {app.candidate?.user?.lastName} — {app.job?.title} ({app.stage})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="font-bold text-slate-700 block mb-1">Interview Type</label>
-                    <select
-                      value={type}
-                      onChange={(e) => setType(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-800"
-                    >
-                      <option value="SCREENING">Initial Screening</option>
-                      <option value="TECHNICAL">Technical Assessment</option>
-                      <option value="BEHAVIORAL">Culture / Behavioral</option>
-                      <option value="FINAL">Executive / Final Round</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="font-bold text-slate-700 block mb-1">Date & Time</label>
-                    <input
-                      type="datetime-local"
-                      value={scheduledAt}
-                      onChange={(e) => setScheduledAt(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Virtual Meeting Link (Google Meet / Zoom)</label>
-                  <input
-                    type="url"
-                    value={meetingLink}
-                    onChange={(e) => setMeetingLink(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Interviewer Preparation Notes</label>
-                  <textarea
-                    rows={2}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Focus areas: System design, concurrency, culture alignment..."
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowScheduleModal(false)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-xs"
-                  >
-                    Confirm & Dispatch Invite
-                  </button>
-                </div>
-              </form>
+        {/* Schedule Modal */}
+        <Modal
+          isOpen={showScheduleModal}
+          onClose={() => setShowScheduleModal(false)}
+          title="Schedule Interview Round"
+          maxWidth="lg"
+        >
+          <form onSubmit={handleSchedule} className="space-y-4 text-xs">
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">Select Candidate Application</label>
+              <select
+                value={selectedAppId}
+                onChange={(e) => setSelectedAppId(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-800"
+                required
+              >
+                {applications.map((app) => (
+                  <option key={app.id} value={app.id}>
+                    {app.candidate?.user?.firstName} {app.candidate?.user?.lastName} — {app.job?.title} ({app.stage})
+                  </option>
+                ))}
+              </select>
             </div>
-          </div>
-        )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Interview Type</label>
+                <select
+                  value={type}
+                  onChange={(e) => setType(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-medium text-slate-800"
+                >
+                  <option value="SCREENING">Initial Screening</option>
+                  <option value="TECHNICAL">Technical Assessment</option>
+                  <option value="BEHAVIORAL">Culture / Behavioral</option>
+                  <option value="FINAL">Executive / Final Round</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Date & Time</label>
+                <input
+                  type="datetime-local"
+                  value={scheduledAt}
+                  onChange={(e) => setScheduledAt(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">Virtual Meeting Link (Google Meet / Zoom)</label>
+              <input
+                type="url"
+                value={meetingLink}
+                onChange={(e) => setMeetingLink(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+                required
+              />
+            </div>
+
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">Interviewer Preparation Notes</label>
+              <textarea
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Focus areas: System design, concurrency, culture alignment..."
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowScheduleModal(false)}
+                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold transition btn-press"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-xs inline-flex items-center gap-1.5 transition btn-press disabled:opacity-50"
+              >
+                {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Confirm & Dispatch Invite
+              </button>
+            </div>
+          </form>
+        </Modal>
 
         {/* Reschedule Modal */}
-        {reschedulingInterview && (
-          <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 className="text-base font-bold text-slate-900">Reschedule Interview</h3>
-                <button onClick={() => setReschedulingInterview(null)} className="text-slate-400 hover:text-slate-700 text-xl font-bold">
-                  &times;
-                </button>
-              </div>
-
-              <form onSubmit={handleReschedule} className="space-y-4 text-xs">
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">New Date & Time</label>
-                  <input
-                    type="datetime-local"
-                    value={newScheduledAt}
-                    onChange={(e) => setNewScheduledAt(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Updated Meeting Link</label>
-                  <input
-                    type="url"
-                    value={newMeetingLink}
-                    onChange={(e) => setNewMeetingLink(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
-                    required
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setReschedulingInterview(null)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold"
-                  >
-                    Save & Reschedule
-                  </button>
-                </div>
-              </form>
+        <Modal
+          isOpen={!!reschedulingInterview}
+          onClose={() => setReschedulingInterview(null)}
+          title="Reschedule Interview"
+          maxWidth="md"
+        >
+          <form onSubmit={handleReschedule} className="space-y-4 text-xs">
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">New Date & Time</label>
+              <input
+                type="datetime-local"
+                value={newScheduledAt}
+                onChange={(e) => setNewScheduledAt(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+                required
+              />
             </div>
-          </div>
-        )}
 
-        {/* Structured Evaluation Scorecard Modal */}
-        {selectedInterviewForScorecard && (
-          <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">Structured Interview Scorecard</h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Evaluating {selectedInterviewForScorecard.application?.candidate?.user?.firstName} {selectedInterviewForScorecard.application?.candidate?.user?.lastName}
-                  </p>
-                </div>
-                <button onClick={() => setSelectedInterviewForScorecard(null)} className="text-slate-400 hover:text-slate-700 text-xl font-bold">
-                  &times;
-                </button>
-              </div>
-
-              <form onSubmit={handleSubmitScorecard} className="space-y-4 text-xs">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="font-bold text-slate-700 block mb-1">Technical Competency (1-5)</label>
-                    <select
-                      value={technicalRating}
-                      onChange={(e) => setTechnicalRating(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
-                    >
-                      <option value={5}>5 - Outstanding / Expert</option>
-                      <option value={4}>4 - Strong Competency</option>
-                      <option value={3}>3 - Meets Standard</option>
-                      <option value={2}>2 - Below Expectation</option>
-                      <option value={1}>1 - Significant Deficit</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="font-bold text-slate-700 block mb-1">Behavioral & Culture (1-5)</label>
-                    <select
-                      value={behavioralRating}
-                      onChange={(e) => setBehavioralRating(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
-                    >
-                      <option value={5}>5 - Exceptional Alignment</option>
-                      <option value={4}>4 - Strong Cultural Fit</option>
-                      <option value={3}>3 - Acceptable</option>
-                      <option value={2}>2 - Marginal</option>
-                      <option value={1}>1 - Negative Fit</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="font-bold text-slate-700 block mb-1">Communication Skills (1-5)</label>
-                    <select
-                      value={communicationRating}
-                      onChange={(e) => setCommunicationRating(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
-                    >
-                      <option value={5}>5 - Articulate & Persuasive</option>
-                      <option value={4}>4 - Clear & Effective</option>
-                      <option value={3}>3 - Adequate</option>
-                      <option value={2}>2 - Unclear</option>
-                      <option value={1}>1 - Poor</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="font-bold text-slate-700 block mb-1">Problem Solving (1-5)</label>
-                    <select
-                      value={problemSolvingRating}
-                      onChange={(e) => setProblemSolvingRating(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
-                    >
-                      <option value={5}>5 - Highly Analytical</option>
-                      <option value={4}>4 - Sound Logic</option>
-                      <option value={3}>3 - Moderate</option>
-                      <option value={2}>2 - Struggled</option>
-                      <option value={1}>1 - Ineffective</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Overall Recommendation</label>
-                  <select
-                    value={recommendation}
-                    onChange={(e) => setRecommendation(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-brand-700"
-                  >
-                    <option value="STRONG_HIRE">🌟 Strong Hire — Prioritize Offer</option>
-                    <option value="HIRE">✅ Hire — Candidate Meets Standards</option>
-                    <option value="NO_HIRE">❌ No Hire — Skill or Fit Gap</option>
-                    <option value="STRONG_NO_HIRE">🚫 Strong No Hire</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="font-bold text-slate-700 block mb-1">Interviewer Feedback Notes & Evidence</label>
-                  <textarea
-                    rows={3}
-                    value={feedbackNotes}
-                    onChange={(e) => setFeedbackNotes(e.target.value)}
-                    placeholder="Provide specific behavioral observations and technical verification evidence..."
-                    className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
-                    required
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedInterviewForScorecard(null)}
-                    className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-xs"
-                  >
-                    Submit Official Scorecard
-                  </button>
-                </div>
-              </form>
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">Updated Meeting Link</label>
+              <input
+                type="url"
+                value={newMeetingLink}
+                onChange={(e) => setNewMeetingLink(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+                required
+              />
             </div>
-          </div>
-        )}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setReschedulingInterview(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold btn-press"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
+              >
+                {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Save & Reschedule
+              </button>
+            </div>
+          </form>
+        </Modal>
+
+        {/* Cancel Reason Modal */}
+        <Modal
+          isOpen={!!cancellingInterview}
+          onClose={() => setCancellingInterview(null)}
+          title="Cancel Interview Session"
+          icon={<XCircle className="w-5 h-5 text-rose-600" />}
+          maxWidth="md"
+        >
+          <form onSubmit={handleCancelSubmit} className="space-y-4 text-xs">
+            <p className="text-slate-600 leading-relaxed">
+              Provide a brief reason for cancelling the interview with{' '}
+              <strong>
+                {cancellingInterview?.application?.candidate?.user?.firstName}{' '}
+                {cancellingInterview?.application?.candidate?.user?.lastName}
+              </strong>
+              .
+            </p>
+            <textarea
+              rows={3}
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="e.g. Candidate requested another slot, interviewer conflict..."
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+              required
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setCancellingInterview(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold btn-press"
+              >
+                Keep Scheduled
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
+              >
+                {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Confirm Cancellation
+              </button>
+            </div>
+          </form>
+        </Modal>
+
+        {/* Scorecard Modal */}
+        <Modal
+          isOpen={!!selectedInterviewForScorecard}
+          onClose={() => setSelectedInterviewForScorecard(null)}
+          title="Structured Interview Scorecard"
+          subtitle={
+            selectedInterviewForScorecard
+              ? `Evaluating ${selectedInterviewForScorecard.application?.candidate?.user?.firstName} ${selectedInterviewForScorecard.application?.candidate?.user?.lastName}`
+              : ''
+          }
+          maxWidth="lg"
+        >
+          <form onSubmit={handleSubmitScorecard} className="space-y-4 text-xs">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Technical Competency (1-5)</label>
+                <select
+                  value={technicalRating}
+                  onChange={(e) => setTechnicalRating(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+                >
+                  <option value={5}>5 - Outstanding / Expert</option>
+                  <option value={4}>4 - Strong Competency</option>
+                  <option value={3}>3 - Meets Standard</option>
+                  <option value={2}>2 - Below Expectation</option>
+                  <option value={1}>1 - Significant Deficit</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Behavioral & Culture (1-5)</label>
+                <select
+                  value={behavioralRating}
+                  onChange={(e) => setBehavioralRating(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+                >
+                  <option value={5}>5 - Exceptional Alignment</option>
+                  <option value={4}>4 - Strong Cultural Fit</option>
+                  <option value={3}>3 - Acceptable</option>
+                  <option value={2}>2 - Marginal</option>
+                  <option value={1}>1 - Negative Fit</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Communication Skills (1-5)</label>
+                <select
+                  value={communicationRating}
+                  onChange={(e) => setCommunicationRating(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+                >
+                  <option value={5}>5 - Articulate & Persuasive</option>
+                  <option value={4}>4 - Clear & Effective</option>
+                  <option value={3}>3 - Adequate</option>
+                  <option value={2}>2 - Unclear</option>
+                  <option value={1}>1 - Poor</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-700 block mb-1">Problem Solving (1-5)</label>
+                <select
+                  value={problemSolvingRating}
+                  onChange={(e) => setProblemSolvingRating(Number(e.target.value))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+                >
+                  <option value={5}>5 - Highly Analytical</option>
+                  <option value={4}>4 - Sound Logic</option>
+                  <option value={3}>3 - Moderate</option>
+                  <option value={2}>2 - Struggled</option>
+                  <option value={1}>1 - Ineffective</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">Overall Recommendation</label>
+              <select
+                value={recommendation}
+                onChange={(e) => setRecommendation(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-brand-700"
+              >
+                <option value="STRONG_HIRE">🌟 Strong Hire — Prioritize Offer</option>
+                <option value="HIRE">✅ Hire — Candidate Meets Standards</option>
+                <option value="NO_HIRE">❌ No Hire — Skill or Fit Gap</option>
+                <option value="STRONG_NO_HIRE">🚫 Strong No Hire</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="font-bold text-slate-700 block mb-1">Interviewer Feedback Notes & Evidence</label>
+              <textarea
+                rows={3}
+                value={feedbackNotes}
+                onChange={(e) => setFeedbackNotes(e.target.value)}
+                placeholder="Provide specific behavioral observations and technical verification evidence..."
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+                required
+              />
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setSelectedInterviewForScorecard(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold btn-press"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-xs inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
+              >
+                {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Submit Official Scorecard
+              </button>
+            </div>
+          </form>
+        </Modal>
       </main>
     </div>
   );
