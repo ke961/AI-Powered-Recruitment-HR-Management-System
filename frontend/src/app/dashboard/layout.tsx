@@ -1,0 +1,12 @@
+'use client';
+
+import React from 'react';
+import { AuthGuard } from '@/components/auth-guard';
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <AuthGuard allowedRoles={['ADMIN', 'RECRUITER', 'HIRING_MANAGER']}>
+      {children}
+    </AuthGuard>
+  );
+}
