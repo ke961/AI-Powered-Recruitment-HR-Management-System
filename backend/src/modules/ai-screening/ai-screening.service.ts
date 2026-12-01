@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import { CreateAiAnalysisDto, HumanOverrideDto } from './dto/ai-analysis.dto.js';
+import { CreateAiAnalysisDto } from './dto/create-ai-analysis.dto.js';
+import { HumanOverrideDto } from './dto/human-override.dto.js';
 
 @Injectable()
 export class AiScreeningService {
