@@ -50,20 +50,20 @@ export default function LeavesPage() {
 
       <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl">
         <div className="mb-8">
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Leave Requests & Approvals</h1>
+          <h1 className="text-2xl font-extrabold text-slate-950 tracking-tight">Leave Requests & Approvals</h1>
           <p className="text-xs text-slate-500 mt-1">Review employee leave applications and monitor quota balances.</p>
         </div>
 
         {loading ? (
           <TableSkeleton rows={5} cols={6} />
         ) : leaves.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 animate-fade-in">
+          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200/90 animate-fade-in">
             <CalendarOff className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <div className="text-base font-bold text-slate-800">No active leave requests</div>
+            <div className="text-base font-bold text-slate-900">No active leave requests</div>
             <p className="text-xs text-slate-500 mt-1">Leave applications submitted by team members will appear here for approval.</p>
           </div>
         ) : (
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs animate-fade-in">
+          <div className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs animate-fade-in">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-400 font-bold uppercase tracking-wider">
@@ -83,7 +83,7 @@ export default function LeavesPage() {
                         {req.employee?.user?.firstName} {req.employee?.user?.lastName}
                       </td>
                       <td className="px-6 py-4 font-semibold text-brand-700">{req.leaveType}</td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 tabular-nums">
                         <div className="font-bold text-slate-900">{req.daysCount} Day(s)</div>
                         <div className="text-[11px] text-slate-400">
                           {new Date(req.startDate).toLocaleDateString()} &mdash; {new Date(req.endDate).toLocaleDateString()}
