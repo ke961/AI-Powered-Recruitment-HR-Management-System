@@ -60,11 +60,11 @@ export function CreateOfferModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Generate Formal Job Offer" maxWidth="md">
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Select Candidate Application</label>
+          <label className="block font-semibold text-slate-300 mb-1">Select Candidate Application</label>
           <select
             value={selectedAppId}
             onChange={(e) => setSelectedAppId(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+            className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
           >
             {applications.map((app) => (
               <option key={app.id} value={app.id}>
@@ -76,55 +76,55 @@ export function CreateOfferModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Base Salary ($)</label>
+            <label className="block font-semibold text-slate-300 mb-1">Base Salary ($)</label>
             <input
               type="number"
               required
               value={baseSalary}
               onChange={(e) => setBaseSalary(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             />
           </div>
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Performance Bonus ($)</label>
+            <label className="block font-semibold text-slate-300 mb-1">Performance Bonus ($)</label>
             <input
               type="number"
               value={bonus}
               onChange={(e) => setBonus(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             />
           </div>
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Equity & Options</label>
+          <label className="block font-semibold text-slate-300 mb-1">Equity &amp; Options</label>
           <input
             type="text"
             value={equity}
             onChange={(e) => setEquity(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300"
+            className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Joining Date</label>
+            <label className="block font-semibold text-slate-300 mb-1">Joining Date</label>
             <input
               type="date"
               required
               value={joiningDate}
               onChange={(e) => setJoiningDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             />
           </div>
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Offer Expiry Date</label>
+            <label className="block font-semibold text-slate-300 mb-1">Offer Expiry Date</label>
             <input
               type="date"
               required
               value={expiryDate}
               onChange={(e) => setExpiryDate(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             />
           </div>
         </div>
@@ -133,14 +133,14 @@ export function CreateOfferModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 btn-press"
+            className="px-4 py-2 rounded-xl font-semibold text-slate-300 hover:bg-slate-800 btn-press"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-5 py-2 rounded-xl bg-brand-600 text-white font-semibold shadow-sm hover:bg-brand-700 disabled:opacity-50 inline-flex items-center gap-1.5 btn-press"
+            className="px-5 py-2 rounded-xl btn-shimmer font-semibold disabled:opacity-50 inline-flex items-center gap-1.5 btn-press"
           >
             {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {isSubmitting ? 'Generating...' : 'Create Offer'}
