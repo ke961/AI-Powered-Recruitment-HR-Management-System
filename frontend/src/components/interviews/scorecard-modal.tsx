@@ -36,7 +36,7 @@ export function ScorecardModal({ interview, onClose, onSubmitted }: ScorecardMod
         feedbackNotes,
       });
       setFeedbackNotes('');
-      toast.success('Scorecard submitted!', `Recorded recommendation: ${recommendation}`);
+      toast.success('Scorecard submitted', `Recorded recommendation: ${recommendation}`);
       onClose();
       onSubmitted();
     } catch (e: any) {
@@ -61,82 +61,82 @@ export function ScorecardModal({ interview, onClose, onSubmitted }: ScorecardMod
       <form onSubmit={handleSubmit} className="space-y-4 text-xs">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Technical Competency (1-5)</label>
+            <label className="font-bold text-slate-700 block mb-1">Technical Competency (1–5)</label>
             <select
               value={technicalRating}
               onChange={(e) => setTechnicalRating(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800"
             >
-              <option value={5}>5 - Outstanding / Expert</option>
-              <option value={4}>4 - Strong Competency</option>
-              <option value={3}>3 - Meets Standard</option>
-              <option value={2}>2 - Below Expectation</option>
-              <option value={1}>1 - Significant Deficit</option>
+              <option value={5}>5 — Outstanding / Expert</option>
+              <option value={4}>4 — Strong Competency</option>
+              <option value={3}>3 — Meets Standard</option>
+              <option value={2}>2 — Below Expectation</option>
+              <option value={1}>1 — Significant Deficit</option>
             </select>
           </div>
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Behavioral & Culture (1-5)</label>
+            <label className="font-bold text-slate-700 block mb-1">Behavioral &amp; Culture (1–5)</label>
             <select
               value={behavioralRating}
               onChange={(e) => setBehavioralRating(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800"
             >
-              <option value={5}>5 - Exceptional Alignment</option>
-              <option value={4}>4 - Strong Cultural Fit</option>
-              <option value={3}>3 - Acceptable</option>
-              <option value={2}>2 - Marginal</option>
-              <option value={1}>1 - Negative Fit</option>
+              <option value={5}>5 — Exceptional Alignment</option>
+              <option value={4}>4 — Strong Cultural Fit</option>
+              <option value={3}>3 — Acceptable</option>
+              <option value={2}>2 — Marginal</option>
+              <option value={1}>1 — Misaligned</option>
             </select>
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Communication Skills (1-5)</label>
+            <label className="font-bold text-slate-700 block mb-1">Communication Skills (1–5)</label>
             <select
               value={communicationRating}
               onChange={(e) => setCommunicationRating(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800"
             >
-              <option value={5}>5 - Articulate & Persuasive</option>
-              <option value={4}>4 - Clear & Effective</option>
-              <option value={3}>3 - Adequate</option>
-              <option value={2}>2 - Unclear</option>
-              <option value={1}>1 - Poor</option>
+              <option value={5}>5 — Articulate &amp; Persuasive</option>
+              <option value={4}>4 — Clear &amp; Effective</option>
+              <option value={3}>3 — Adequate</option>
+              <option value={2}>2 — Unclear</option>
+              <option value={1}>1 — Deficient</option>
             </select>
           </div>
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Problem Solving (1-5)</label>
+            <label className="font-bold text-slate-700 block mb-1">Problem Solving (1–5)</label>
             <select
               value={problemSolvingRating}
               onChange={(e) => setProblemSolvingRating(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-slate-800"
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800"
             >
-              <option value={5}>5 - Highly Analytical</option>
-              <option value={4}>4 - Sound Logic</option>
-              <option value={3}>3 - Moderate</option>
-              <option value={2}>2 - Struggled</option>
-              <option value={1}>1 - Ineffective</option>
+              <option value={5}>5 — Highly Analytical</option>
+              <option value={4}>4 — Sound Logic</option>
+              <option value={3}>3 — Moderate</option>
+              <option value={2}>2 — Struggled</option>
+              <option value={1}>1 — Ineffective</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label className="font-bold text-slate-700 block mb-1">Overall Recommendation</label>
+          <label className="font-bold text-slate-700 block mb-1">Overall Hiring Recommendation</label>
           <select
             value={recommendation}
             onChange={(e) => setRecommendation(e.target.value)}
             className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-brand-700"
           >
-            <option value="STRONG_HIRE">🌟 Strong Hire — Prioritize Offer</option>
-            <option value="HIRE">✅ Hire — Candidate Meets Standards</option>
-            <option value="NO_HIRE">❌ No Hire — Skill or Fit Gap</option>
-            <option value="STRONG_NO_HIRE">🚫 Strong No Hire</option>
+            <option value="STRONG_HIRE">Strong Hire — Prioritize Offer</option>
+            <option value="HIRE">Hire — Candidate Meets Standards</option>
+            <option value="NO_HIRE">No Hire — Skill or Alignment Gap</option>
+            <option value="STRONG_NO_HIRE">Strong No Hire</option>
           </select>
         </div>
 
         <div>
-          <label className="font-bold text-slate-700 block mb-1">Interviewer Feedback Notes & Evidence</label>
+          <label className="font-bold text-slate-700 block mb-1">Interviewer Feedback Notes &amp; Evidence</label>
           <textarea
             rows={3}
             value={feedbackNotes}
@@ -158,7 +158,7 @@ export function ScorecardModal({ interview, onClose, onSubmitted }: ScorecardMod
           <button
             type="submit"
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-xs inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold shadow-xs inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
           >
             {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Submit Official Scorecard
