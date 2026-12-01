@@ -18,27 +18,27 @@ const TOAST_STYLES: Record<
   { border: string; iconBg: string; bar: string; Icon: React.ComponentType<{ className?: string }> }
 > = {
   success: {
-    border: 'border-emerald-200',
-    iconBg: 'bg-emerald-50 text-emerald-600',
-    bar: 'bg-emerald-500',
+    border: 'border-emerald-500/35',
+    iconBg: 'bg-emerald-500/15 text-emerald-400',
+    bar: 'bg-emerald-400',
     Icon: CheckCircle2,
   },
   error: {
-    border: 'border-rose-200',
-    iconBg: 'bg-rose-50 text-rose-600',
-    bar: 'bg-rose-500',
+    border: 'border-rose-500/35',
+    iconBg: 'bg-rose-500/15 text-rose-400',
+    bar: 'bg-rose-400',
     Icon: XCircle,
   },
   warning: {
-    border: 'border-amber-200',
-    iconBg: 'bg-amber-50 text-amber-600',
-    bar: 'bg-amber-500',
+    border: 'border-amber-500/35',
+    iconBg: 'bg-amber-500/15 text-amber-400',
+    bar: 'bg-amber-400',
     Icon: AlertTriangle,
   },
   info: {
-    border: 'border-brand-200',
-    iconBg: 'bg-brand-50 text-brand-600',
-    bar: 'bg-brand-500',
+    border: 'border-brand-500/35',
+    iconBg: 'bg-brand-500/15 text-brand-400',
+    bar: 'bg-brand-400',
     Icon: Info,
   },
 };
@@ -49,22 +49,22 @@ export function ToastCard({ item, onDismiss }: { item: ToastItemData; onDismiss:
 
   return (
     <div
-      className={`pointer-events-auto relative overflow-hidden bg-white/95 backdrop-blur-md rounded-2xl border ${style.border} p-3.5 shadow-xl flex items-start gap-3 animate-slide-up`}
+      className={`pointer-events-auto relative overflow-hidden bg-[#0e1422]/95 backdrop-blur-xl rounded-2xl border ${style.border} p-3.5 shadow-2xl shadow-black/60 flex items-start gap-3 animate-spring-in`}
     >
       <div className={`w-8 h-8 rounded-xl ${style.iconBg} flex items-center justify-center flex-shrink-0`}>
         <Icon className="w-4 h-4" />
       </div>
       <div className="flex-1 min-w-0 pt-0.5">
-        <div className="text-xs font-bold text-slate-900 leading-snug">{item.title}</div>
+        <div className="text-xs font-bold text-slate-100 leading-snug">{item.title}</div>
         {item.description && (
-          <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">{item.description}</p>
+          <p className="text-[11px] text-slate-400 mt-0.5 leading-relaxed">{item.description}</p>
         )}
       </div>
       <button
         type="button"
         onClick={() => onDismiss(item.id)}
         aria-label="Dismiss notification"
-        className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+        className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
       >
         <X className="w-3.5 h-3.5" />
       </button>
