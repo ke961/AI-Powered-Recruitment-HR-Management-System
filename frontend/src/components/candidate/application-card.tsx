@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Calendar, ExternalLink, Gift, Loader2 } from 'lucide-react';
+import { Calendar, CheckCircle2, ExternalLink, Gift, Loader2 } from 'lucide-react';
 import { PipelineStepper } from './pipeline-stepper';
 import type { Application } from '@/types';
 
@@ -33,7 +33,7 @@ export function ApplicationCard({
   };
 
   return (
-    <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-xs flex flex-col gap-6 card-hover">
+    <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs flex flex-col gap-6 card-hover">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -44,8 +44,8 @@ export function ApplicationCard({
               {application.job?.employmentType.replace('_', ' ')}
             </span>
           </div>
-          <h2 className="text-lg font-bold text-slate-900">{application.job?.title}</h2>
-          <div className="text-xs text-slate-400 mt-0.5">
+          <h2 className="text-lg font-bold text-slate-950">{application.job?.title}</h2>
+          <div className="text-xs text-slate-400 mt-0.5 tabular-nums">
             Applied on {new Date(application.appliedAt).toLocaleDateString()}
           </div>
         </div>
@@ -75,7 +75,7 @@ export function ApplicationCard({
               <button
                 type="button"
                 onClick={() => onWithdraw(application.id)}
-                className="text-xs text-red-600 hover:underline font-medium btn-press"
+                className="text-xs text-rose-600 hover:underline font-semibold btn-press"
               >
                 Withdraw
               </button>
@@ -97,7 +97,7 @@ export function ApplicationCard({
                 <div className="font-semibold text-slate-900">
                   {int.type} Interview • Status: {int.status}
                 </div>
-                <div className="text-slate-500 mt-0.5">{new Date(int.scheduledAt).toLocaleString()}</div>
+                <div className="text-slate-500 mt-0.5 tabular-nums">{new Date(int.scheduledAt).toLocaleString()}</div>
               </div>
               {int.meetingLink && (
                 <a
@@ -120,14 +120,14 @@ export function ApplicationCard({
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2 text-sm font-bold text-amber-950">
               <Gift className="w-5 h-5 text-amber-700" />
-              Formal Job Offer Received!
+              Formal Job Offer Received
             </div>
             <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-amber-800 border border-amber-300">
               Status: {application.offer.status}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs mb-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs mb-4 tabular-nums">
             <div>
               <span className="text-slate-500">Base Salary</span>
               <div className="font-bold text-slate-900 text-sm mt-0.5">
@@ -166,8 +166,12 @@ export function ApplicationCard({
                       onClick={() => handleOfferDecision('ACCEPTED')}
                       className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs hover:bg-emerald-700 transition inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
                     >
-                      {isSubmittingOffer && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                      Accept & Join Team 🎉
+                      {isSubmittingOffer ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      )}
+                      Accept Formal Offer
                     </button>
                     <button
                       type="button"
@@ -192,7 +196,7 @@ export function ApplicationCard({
                   onClick={() => setRespondingOffer(true)}
                   className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition shadow-sm btn-press"
                 >
-                  Review & Respond to Offer &rarr;
+                  Review &amp; Respond to Offer &rarr;
                 </button>
               )}
             </div>
