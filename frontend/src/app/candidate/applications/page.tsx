@@ -67,19 +67,19 @@ function CandidateApplicationsContent() {
   };
 
   return (
-    <div className="flex-1 bg-slate-50 py-10">
+    <div className="flex-1 bg-[#07090e] bg-grid-slate py-10">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-slate-950 tracking-tight">My Job Applications</h1>
-            <p className="text-xs text-slate-500 mt-1">
+            <h1 className="text-2xl font-bold text-white tracking-tight">My Job Applications</h1>
+            <p className="text-xs text-slate-400 mt-1">
               Track your application statuses, scheduled interviews, and incoming job offers.
             </p>
           </div>
 
           <Link
             href="/jobs"
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shadow-sm btn-press"
+            className="px-4 py-2 rounded-xl btn-shimmer font-semibold text-xs btn-press"
           >
             Browse Open Positions
           </Link>
@@ -88,21 +88,21 @@ function CandidateApplicationsContent() {
         {loading ? (
           <ListSkeleton count={3} />
         ) : applications.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 animate-fade-in">
-            <Briefcase className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <h3 className="text-base font-bold text-slate-800">No applications submitted yet</h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+          <div className="text-center py-20 bg-[#0d121f] rounded-3xl border border-slate-800 animate-spring-in">
+            <Briefcase className="w-12 h-12 text-slate-600 mx-auto mb-3" />
+            <h3 className="text-base font-bold text-white">No applications submitted yet</h3>
+            <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
               Find open positions matching your skills and apply in seconds with your resume.
             </p>
             <Link
               href="/jobs"
-              className="mt-4 inline-block px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition btn-press"
+              className="mt-4 inline-block px-4 py-2 rounded-xl btn-shimmer font-semibold text-xs btn-press"
             >
               Explore Vacancies
             </Link>
           </div>
         ) : (
-          <div className="space-y-6 animate-fade-in">
+          <div className="space-y-6 animate-stagger">
             {applications.map((app) => (
               <ApplicationCard
                 key={app.id}
