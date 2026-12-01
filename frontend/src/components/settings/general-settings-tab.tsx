@@ -38,18 +38,18 @@ export function GeneralSettingsTab({
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <form onSubmit={handleSave} className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-5">
+    <div className="space-y-6 animate-slide-up">
+      <form onSubmit={handleSave} className="bg-[#0d121f]/95 p-6 rounded-3xl border border-slate-800/90 shadow-xs space-y-5">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-brand-600" />
-          <h3 className="text-base font-bold text-slate-900">AI Resume Screening Engine Configuration</h3>
+          <Sparkles className="w-5 h-5 text-brand-400" />
+          <h3 className="text-base font-bold text-white">AI Resume Screening Engine Configuration</h3>
         </div>
 
         <div className="space-y-4 text-xs">
-          <label className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70 transition">
+          <label className="flex items-center justify-between p-4 rounded-2xl bg-slate-900/80 border border-slate-800 cursor-pointer hover:border-brand-500/40 transition">
             <div>
-              <div className="font-bold text-slate-900">Enable Automated AI Screening</div>
-              <div className="text-slate-500 mt-0.5">
+              <div className="font-bold text-slate-100">Enable Automated AI Screening</div>
+              <div className="text-slate-400 mt-0.5">
                 Automatically trigger text extraction and skill match evaluation upon CV upload.
               </div>
             </div>
@@ -57,14 +57,14 @@ export function GeneralSettingsTab({
               type="checkbox"
               checked={enableAiScreening}
               onChange={(e) => setEnableAiScreening(e.target.checked)}
-              className="w-4 h-4 text-brand-600 rounded cursor-pointer"
+              className="w-4 h-4 accent-brand-500 rounded cursor-pointer"
             />
           </label>
 
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
             <div className="flex items-center justify-between mb-2">
-              <label className="font-bold text-slate-900">Auto-Shortlist Recommendation Threshold</label>
-              <span className="font-extrabold text-brand-600 text-sm">{autoShortlistScore}%</span>
+              <label className="font-bold text-slate-100">Auto-Shortlist Recommendation Threshold</label>
+              <span className="font-extrabold text-brand-400 text-sm tabular-nums">{autoShortlistScore}%</span>
             </div>
             <input
               type="range"
@@ -73,9 +73,9 @@ export function GeneralSettingsTab({
               step={5}
               value={autoShortlistScore}
               onChange={(e) => setAutoShortlistScore(Number(e.target.value))}
-              className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-brand-600"
+              className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500"
             />
-            <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+            <div className="flex justify-between text-[10px] text-slate-500 mt-1">
               <span>50% (Permissive)</span>
               <span>80% (Recommended)</span>
               <span>95% (Strict)</span>
@@ -87,7 +87,7 @@ export function GeneralSettingsTab({
           <button
             type="submit"
             disabled={savingSettings}
-            className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-xs transition inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
+            className="px-5 py-2 rounded-xl btn-shimmer font-semibold text-xs inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
           >
             {savingSettings && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Save Configuration
@@ -95,29 +95,29 @@ export function GeneralSettingsTab({
         </div>
       </form>
 
-      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs space-y-4 text-xs">
+      <div className="bg-[#0d121f]/95 p-6 rounded-3xl border border-slate-800/90 shadow-xs space-y-4 text-xs">
         <div className="flex items-center gap-2">
-          <Building className="w-5 h-5 text-brand-600" />
-          <h3 className="text-base font-bold text-slate-900">Company Information</h3>
+          <Building className="w-5 h-5 text-brand-400" />
+          <h3 className="text-base font-bold text-white">Company Information</h3>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Company Entity Name</label>
+            <label className="font-bold text-slate-300 block mb-1">Company Entity Name</label>
             <input
               type="text"
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100"
             />
           </div>
           <div>
-            <label className="font-bold text-slate-700 block mb-1">Corporate Website</label>
+            <label className="font-bold text-slate-300 block mb-1">Corporate Website</label>
             <input
               type="url"
               value={companyWebsite}
               onChange={(e) => setCompanyWebsite(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 font-medium text-slate-800"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-800 bg-slate-950/80 font-medium text-slate-100"
             />
           </div>
         </div>
