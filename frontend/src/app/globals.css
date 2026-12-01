@@ -36,6 +36,13 @@ body {
     animation-name: slideDown;
   }
 
+  /* Subtle architectural dot/grid surface for hero sections */
+  .bg-grid-slate {
+    background-image: linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
   /* Shimmer gradient surface */
   .skeleton-shimmer {
     background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
@@ -45,15 +52,15 @@ body {
 
   /* Tactile button press feel */
   .btn-press {
-    @apply transition-all duration-150 ease-out active:scale-[0.97];
+    @apply transition-all duration-150 ease-out active:scale-[0.98];
   }
 
   /* Smooth card elevation */
   .card-hover {
-    @apply transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md;
+    @apply transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-slate-300;
   }
 
-  /* Hide scrollbars cleanly for horizontal pills */
+  /* Hide scrollbars cleanly */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
