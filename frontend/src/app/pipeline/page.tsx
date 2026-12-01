@@ -173,16 +173,16 @@ function PipelineContent() {
     : 0;
 
   return (
-    <div className="flex-1 flex flex-col bg-slate-100 min-h-[calc(100vh-4rem)]">
+    <div className="flex-1 flex flex-col bg-[#07090e] min-h-[calc(100vh-4rem)]">
       {/* Toolbar */}
-      <div className="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20 shadow-xs">
+      <div className="bg-[#0b0f1b]/90 backdrop-blur-xl border-b border-slate-800/80 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-16 z-20 shadow-xs">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Vacancy:</span>
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Vacancy:</span>
             <select
               value={selectedJobId}
               onChange={(e) => setSelectedJobId(e.target.value)}
-              className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 bg-white text-slate-800 transition"
+              className="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 bg-slate-900 text-slate-100 transition"
             >
               <option value="ALL">All Vacancies ({applications.length} candidates)</option>
               {jobs.map((job) => (
@@ -191,24 +191,24 @@ function PipelineContent() {
                 </option>
               ))}
             </select>
-            {isRefreshing && <Loader2 className="w-4 h-4 animate-spin text-brand-500" />}
+            {isRefreshing && <Loader2 className="w-4 h-4 animate-spin text-brand-400" />}
           </div>
 
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search candidate, role, or skill..."
-              className="text-xs pl-8 pr-8 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 w-64 bg-slate-50 focus:bg-white transition"
+              className="text-xs pl-8 pr-8 py-1.5 rounded-xl border border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/30 w-64 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:bg-slate-950 transition"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-700"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-white"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -218,19 +218,19 @@ function PipelineContent() {
 
         {/* Summary KPI Strip */}
         <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
-          <div className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+          <div className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 font-semibold">
             {filteredApps.length} Shown
           </div>
           {avgAiMatch > 0 && (
-            <div className="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200 font-semibold inline-flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" />
+            <div className="px-2.5 py-1 rounded-lg bg-brand-500/15 text-brand-300 border border-brand-500/35 font-semibold inline-flex items-center gap-1">
+              <Sparkles className="w-3.5 h-3.5 text-brand-400" />
               Avg AI Match: {avgAiMatch}%
             </div>
           )}
-          <div className="hidden xl:flex items-center gap-3 text-[11px] text-slate-500">
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" />80%+ Strong</span>
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500" />60–79% Moderate</span>
-            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500" />&lt;60% Gap</span>
+          <div className="hidden xl:flex items-center gap-3 text-[11px] text-slate-400">
+            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400" />80%+ Strong</span>
+            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400" />60–79% Moderate</span>
+            <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-400" />&lt;60% Gap</span>
           </div>
         </div>
       </div>
@@ -238,7 +238,7 @@ function PipelineContent() {
       {initialLoading ? (
         <PipelineSkeleton />
       ) : (
-        <div className="flex-1 p-6 overflow-x-auto flex gap-4 items-start select-none">
+        <div className="flex-1 p-6 overflow-x-auto flex gap-4 items-start select-none animate-stagger">
           {PIPELINE_STAGES.map((stage) => {
             const stageApps = filteredApps.filter((a) => a.stage === stage.id);
             const isOver = dragOverStage === stage.id;
@@ -254,13 +254,13 @@ function PipelineContent() {
                 onDragLeave={() => setDragOverStage(null)}
                 onDrop={(e) => handleDrop(e, stage.id)}
                 className={`w-72 flex-shrink-0 rounded-2xl border ${stage.color} p-3 flex flex-col max-h-[calc(100vh-10.5rem)] transition-all duration-200 ${
-                  isOver ? 'ring-2 ring-brand-500 bg-brand-50/50 scale-[1.01] shadow-md' : ''
+                  isOver ? 'ring-2 ring-brand-400 bg-brand-500/15 scale-[1.015] shadow-[0_0_32px_-8px_rgba(139,92,246,0.5)]' : ''
                 }`}
               >
-                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-200/70">
+                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800/80">
                   <div className="flex items-center gap-2">
                     <span className={`w-2 h-2 rounded-full ${stage.dot}`} />
-                    <span className="text-xs font-bold text-slate-900">{stage.label}</span>
+                    <span className="text-xs font-bold text-slate-100">{stage.label}</span>
                   </div>
                   <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${stage.headerBg}`}>
                     {stageApps.length}
@@ -271,7 +271,7 @@ function PipelineContent() {
                   {stageApps.length === 0 ? (
                     <div
                       className={`py-10 text-center text-[11px] rounded-xl border border-dashed transition ${
-                        isOver ? 'border-brand-400 bg-brand-50 text-brand-600 font-semibold' : 'border-slate-200 text-slate-400'
+                        isOver ? 'border-brand-400 bg-brand-500/15 text-brand-300 font-semibold' : 'border-slate-800 text-slate-500'
                       }`}
                     >
                       {isOver ? 'Drop candidate here' : 'No candidates'}
