@@ -1,7 +1,8 @@
 import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AiScreeningService } from './ai-screening.service.js';
-import { CreateAiAnalysisDto, HumanOverrideDto } from './dto/ai-analysis.dto.js';
+import { CreateAiAnalysisDto } from './dto/create-ai-analysis.dto.js';
+import { HumanOverrideDto } from './dto/human-override.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
