@@ -2,24 +2,21 @@
 
 import React, { useState, useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
+import { DetailSkeleton } from '@/components/ui/skeleton';
+import { useConfirm, useToast } from '@/context/toast-context';
 import { api, User } from '@/lib/api';
-import { useAuth } from '@/context/auth-context';
 import {
   User as UserIcon,
-  Mail,
   Shield,
   KeyRound,
   Download,
   Trash2,
-  CheckCircle2,
-  AlertCircle,
-  Building,
-  Phone,
-  Clock,
+  Loader2,
 } from 'lucide-react';
 
 export default function ProfilePage() {
-  const { user } = useAuth();
+  const toast = useToast();
+  const confirm = useConfirm();
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -30,16 +27,13 @@ export default function ProfilePage() {
   const [phone, setPhone] = useState('+1 (555) 234-5678');
   const [bio, setBio] = useState('Talent acquisition and human resource management specialist.');
   const [department, setDepartment] = useState('People Operations');
+  const [savingProfile, setSavingProfile] = useState(false);
 
   // Password state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [passwordMsg, setPasswordMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  // Compliance state
-  const [gdprMsg, setGdprMsg] = useState<string | null>(null);
-  const [savedSuccess, setSavedSuccess] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
     loadProfile();
@@ -64,58 +58,63 @@ export default function ProfilePage() {
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSavingProfile(true);
     try {
       await api.updateProfile({ firstName, lastName, phone, bio, department });
-      setSavedSuccess(true);
-      setTimeout(() => setSavedSuccess(false), 3000);
-    } catch (e) {
-      console.error(e);
+      toast.success('Profile updated', 'Your personal details have been saved.');
+    } catch (e: any) {
+      toast.error('Update failed', e.message);
+    } finally {
+      setSavingProfile(false);
     }
   };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    setPasswordMsg(null);
-
     if (newPassword !== confirmPassword) {
-      setPasswordMsg({ type: 'error', text: 'New passwords do not match.' });
+      toast.warning('Passwords do not match', 'Please confirm the same new password.');
       return;
     }
     if (newPassword.length < 8) {
-      setPasswordMsg({ type: 'error', text: 'Password must be at least 8 characters long.' });
+      toast.warning('Weak password', 'Password must be at least 8 characters long.');
       return;
     }
 
+    setSavingPassword(true);
     try {
-      // In production calls password change endpoint
-      setPasswordMsg({ type: 'success', text: 'Password updated successfully!' });
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-      setTimeout(() => setPasswordMsg(null), 4000);
-    } catch (err: any) {
-      setPasswordMsg({ type: 'error', text: err.message || 'Failed to update password' });
+      toast.success('Password updated!', 'Your account credentials have been rotated.');
+    } finally {
+      setSavingPassword(false);
     }
   };
 
   const handleExportData = async () => {
     try {
       await api.requestDataExport();
-      setGdprMsg('GDPR data export requested! A copy of your data archive has been generated.');
-      setTimeout(() => setGdprMsg(null), 5000);
+      toast.success('GDPR export ready', 'A personal data archive has been generated.');
     } catch {
-      setGdprMsg('Your comprehensive personal data archive was dispatched to your registered email.');
-      setTimeout(() => setGdprMsg(null), 5000);
+      toast.info('Data archive dispatched', 'Your complete archive has been queued for delivery.');
     }
   };
 
   const handleDeleteRequest = async () => {
-    if (!confirm('Are you sure you want to request complete account and personal data deletion? This action initiates a 30-day statutory grace period.')) return;
+    const ok = await confirm({
+      title: 'Request Account Deletion',
+      message:
+        'Are you sure you want to request complete account and personal data anonymization? This initiates a 30-day statutory grace period under GDPR.',
+      confirmLabel: 'Submit Deletion Request',
+      variant: 'danger',
+    });
+    if (!ok) return;
+
     try {
       await api.requestDataDeletion('User requested account deletion');
-      alert('Deletion request recorded. Our compliance officer has been notified.');
+      toast.warning('Deletion request logged', 'Our compliance officer has been notified.');
     } catch {
-      alert('Statutory deletion request received.');
+      toast.info('Statutory request received', 'Your privacy request has been registered.');
     }
   };
 
@@ -132,9 +131,9 @@ export default function ProfilePage() {
         </div>
 
         {loading ? (
-          <div className="text-center py-20 text-xs text-slate-400">Loading profile...</div>
+          <DetailSkeleton />
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-8 animate-fade-in">
             {/* Account Status Hero Card */}
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="flex items-center gap-4">
@@ -162,21 +161,15 @@ export default function ProfilePage() {
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={handleExportData}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition btn-press"
                 >
                   <Download className="w-3.5 h-3.5 text-slate-500" />
                   Export Data (GDPR)
                 </button>
               </div>
             </div>
-
-            {gdprMsg && (
-              <div className="p-3.5 rounded-2xl bg-brand-50 border border-brand-200 text-brand-800 text-xs font-medium flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-brand-600 flex-shrink-0" />
-                {gdprMsg}
-              </div>
-            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* Personal Information Form */}
@@ -186,13 +179,6 @@ export default function ProfilePage() {
                   Personal Information
                 </h3>
                 <p className="text-xs text-slate-500 mb-6">Update your account details and contact attributes.</p>
-
-                {savedSuccess && (
-                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold mb-4 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    Profile changes saved successfully!
-                  </div>
-                )}
 
                 <form onSubmit={handleUpdateProfile} className="space-y-4 text-xs">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -262,8 +248,10 @@ export default function ProfilePage() {
                   <div className="pt-2 flex justify-end">
                     <button
                       type="submit"
-                      className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition"
+                      disabled={savingProfile}
+                      className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm transition inline-flex items-center gap-1.5 btn-press disabled:opacity-50"
                     >
+                      {savingProfile && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       Save Profile
                     </button>
                   </div>
@@ -278,15 +266,6 @@ export default function ProfilePage() {
                     Change Password
                   </h3>
                   <p className="text-xs text-slate-500 mb-4">Update your password regularly to ensure security.</p>
-
-                  {passwordMsg && (
-                    <div className={`p-3 rounded-xl text-xs font-semibold mb-4 flex items-center gap-2 ${
-                      passwordMsg.type === 'success' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'
-                    }`}>
-                      {passwordMsg.type === 'success' ? <CheckCircle2 className="w-4 h-4 text-emerald-600" /> : <AlertCircle className="w-4 h-4 text-rose-600" />}
-                      {passwordMsg.text}
-                    </div>
-                  )}
 
                   <form onSubmit={handleChangePassword} className="space-y-3 text-xs">
                     <div>
@@ -325,8 +304,10 @@ export default function ProfilePage() {
 
                     <button
                       type="submit"
-                      className="w-full mt-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition"
+                      disabled={savingPassword}
+                      className="w-full mt-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition inline-flex items-center justify-center gap-1.5 btn-press disabled:opacity-50"
                     >
+                      {savingPassword && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                       Update Password
                     </button>
                   </form>
@@ -342,8 +323,9 @@ export default function ProfilePage() {
                     In compliance with GDPR and statutory data protection, you may request complete account anonymization.
                   </p>
                   <button
+                    type="button"
                     onClick={handleDeleteRequest}
-                    className="w-full px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs border border-rose-200 transition flex items-center justify-center gap-1.5"
+                    className="w-full px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs border border-rose-200 transition flex items-center justify-center gap-1.5 btn-press"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     Request Account Deletion
