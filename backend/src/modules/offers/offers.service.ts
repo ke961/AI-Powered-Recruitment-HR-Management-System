@@ -5,11 +5,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import {
-  CandidateOfferResponseDto,
-  CreateOfferDto,
-  UpdateOfferStatusDto,
-} from './dto/create-offer.dto.js';
+import { CreateOfferDto } from './dto/create-offer.dto.js';
+import { UpdateOfferStatusDto } from './dto/update-offer-status.dto.js';
+import { CandidateOfferResponseDto } from './dto/candidate-offer-response.dto.js';
 import { ApplicationStage, OfferStatus } from '../../common/enums/index.js';
 
 @Injectable()
