@@ -27,12 +27,12 @@ export function KanbanCard({
 }: KanbanCardProps) {
   const aiScore = application.aiAnalysis?.overallMatchScore;
   const scoreBg = !aiScore
-    ? 'bg-slate-100 text-slate-600'
+    ? 'bg-slate-800 text-slate-400 border border-slate-700'
     : aiScore >= 80
-    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35'
     : aiScore >= 60
-    ? 'bg-amber-50 text-amber-700 border border-amber-200'
-    : 'bg-rose-50 text-rose-700 border border-rose-200';
+    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/35'
+    : 'bg-rose-500/15 text-rose-300 border border-rose-500/35';
 
   const firstName = application.candidate?.user?.firstName || '';
   const lastName = application.candidate?.user?.lastName || '';
@@ -45,20 +45,20 @@ export function KanbanCard({
       onDragStart={(e) => onDragStart(e, application.id)}
       onDragEnd={onDragEnd}
       onClick={() => onSelect(application)}
-      className={`bg-white rounded-2xl p-3.5 border border-slate-200/90 hover:border-brand-500 shadow-xs hover:shadow-md transition-all duration-150 cursor-grab active:cursor-grabbing group ${
-        isDragging ? 'opacity-40 scale-95 rotate-1 border-dashed border-brand-400' : 'hover:-translate-y-0.5'
+      className={`bg-[#111829]/95 rounded-2xl p-3.5 border border-slate-800 hover:border-brand-500/60 shadow-xs hover:shadow-[0_12px_28px_-10px_rgba(139,92,246,0.45)] transition-all duration-200 ease-out cursor-grab active:cursor-grabbing group ${
+        isDragging ? 'opacity-45 scale-95 rotate-2 border-dashed border-brand-400 shadow-glow' : 'hover:-translate-y-1'
       }`}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0">
+          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-brand-600 to-fuchsia-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 shadow-sm shadow-brand-500/30">
             {initials}
           </div>
           <div className="min-w-0">
-            <h4 className="text-xs font-bold text-slate-900 group-hover:text-brand-600 transition truncate">
+            <h4 className="text-xs font-bold text-slate-100 group-hover:text-brand-300 transition truncate">
               {firstName} {lastName}
             </h4>
-            <div className="text-[11px] text-slate-500 truncate">{application.job?.title}</div>
+            <div className="text-[11px] text-slate-400 truncate">{application.job?.title}</div>
           </div>
         </div>
 
@@ -68,25 +68,25 @@ export function KanbanCard({
             {aiScore}%
           </span>
         ) : (
-          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-500">New</span>
+          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-400 border border-slate-700">New</span>
         )}
       </div>
 
       {skills.length > 0 && (
         <div className="mt-2.5 flex flex-wrap gap-1">
           {skills.slice(0, 3).map((s) => (
-            <span key={s} className="px-1.5 py-0.5 rounded-md bg-slate-100 text-[10px] text-slate-600 font-medium">
+            <span key={s} className="px-1.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[10px] text-slate-300 font-medium">
               {s}
             </span>
           ))}
           {skills.length > 3 && (
-            <span className="px-1 py-0.5 text-[10px] text-slate-400 font-medium">+{skills.length - 3}</span>
+            <span className="px-1 py-0.5 text-[10px] text-slate-500 font-medium">+{skills.length - 3}</span>
           )}
         </div>
       )}
 
-      <div className="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
-        <span className="text-slate-400 tabular-nums">{new Date(application.appliedAt).toLocaleDateString()}</span>
+      <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px]">
+        <span className="text-slate-500 tabular-nums">{new Date(application.appliedAt).toLocaleDateString()}</span>
 
         <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
           {stageId !== 'APPLIED' && (
@@ -96,7 +96,7 @@ export function KanbanCard({
                 const idx = PIPELINE_STAGES.findIndex((s) => s.id === stageId);
                 if (idx > 0) onMoveStage(application.id, PIPELINE_STAGES[idx - 1].id);
               }}
-              className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-700 btn-press"
+              className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white btn-press"
               title="Previous Stage"
             >
               <ArrowLeft className="w-3 h-3" />
@@ -112,7 +112,7 @@ export function KanbanCard({
                   onMoveStage(application.id, PIPELINE_STAGES[idx + 1].id);
                 }
               }}
-              className="p-1 rounded hover:bg-brand-50 text-brand-600 hover:text-brand-700 font-bold btn-press"
+              className="p-1 rounded hover:bg-brand-500/20 text-brand-400 hover:text-brand-300 font-bold btn-press"
               title="Next Stage"
             >
               <ArrowRight className="w-3 h-3" />
