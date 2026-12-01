@@ -1,10 +1,12 @@
 import sys
-from main import analyze, extract_skills_from_text, extract_years_experience, AnalyzeRequest
+from extractor import extract_skills_from_text, extract_years_experience
+from schemas import AnalyzeRequest
+from scorer import score_candidate
+
 
 def test_ai_microservice():
-    print("🧪 Running AI Screening Microservice Test Suite...")
+    print("Running AI Screening Microservice Test Suite...")
 
-    # 1. Test Text Extraction Utilities
     sample_cv = """
     Alex Chen
     Senior Software Engineer with 5+ years of experience.
@@ -22,7 +24,6 @@ def test_ai_microservice():
     print(f"   -> Extracted Experience Years: {years}")
     assert years == 5
 
-    # 2. Test Analyze Logic & Scoring
     req = AnalyzeRequest(
         applicationId="test-app-123",
         jobTitle="Senior Full-Stack Engineer",
@@ -32,7 +33,7 @@ def test_ai_microservice():
         resumeText=sample_cv,
     )
 
-    resp = analyze(req)
+    resp = score_candidate(req)
 
     print(f"   -> Overall Match Score: {resp.overallMatchScore}%")
     print(f"   -> Skills Matched: {resp.skillsMatched}")
@@ -44,13 +45,14 @@ def test_ai_microservice():
     assert "TypeScript" in resp.skillsMatched
     assert "Kubernetes" in resp.skillsMissing
     assert len(resp.strengths) > 0
-    assert "Alex Chen" not in resp.skillsMatched  # Ensure precision
+    assert "Alex Chen" not in resp.skillsMatched
 
-    print("\n🎉 ALL AI SERVICE UNIT TESTS PASSED CLEANLY!\n")
+    print("\nALL AI SERVICE UNIT TESTS PASSED CLEANLY!\n")
+
 
 if __name__ == "__main__":
     try:
         test_ai_microservice()
     except Exception as e:
-        print(f"❌ AI test failed: {e}")
+        print(f"AI test failed: {e}")
         sys.exit(1)
