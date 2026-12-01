@@ -2,27 +2,24 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, User } from '@/lib/api';
+import { api } from '@/lib/api';
+import { DEMO_CREDENTIALS, DemoRoleKey } from '@/constants/demo-credentials';
 import { useToast } from '@/context/toast-context';
+import type { User } from '@/types';
+
+export { DEMO_CREDENTIALS };
 
 interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
   login: (email: string, pass: string) => Promise<void>;
-  demoLogin: (role: 'ADMIN' | 'RECRUITER' | 'HIRING_MANAGER' | 'CANDIDATE') => Promise<void>;
+  demoLogin: (role: DemoRoleKey) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export const DEMO_CREDENTIALS = {
-  ADMIN: { email: 'admin@hireflow.ai', pass: 'Password123!', label: 'Admin (Sarah Vance)' },
-  RECRUITER: { email: 'recruiter@hireflow.ai', pass: 'Password123!', label: 'Recruiter (Marcus Sterling)' },
-  HIRING_MANAGER: { email: 'manager@hireflow.ai', pass: 'Password123!', label: 'Manager (Elena Rostova)' },
-  CANDIDATE: { email: 'alex.chen@hireflow.ai', pass: 'Password123!', label: 'Candidate (Alex Chen)' },
-};
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -66,7 +63,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const demoLogin = async (role: 'ADMIN' | 'RECRUITER' | 'HIRING_MANAGER' | 'CANDIDATE') => {
+  const demoLogin = async (role: DemoRoleKey) => {
     const creds = DEMO_CREDENTIALS[role];
     if (creds) {
       await login(creds.email, creds.pass);

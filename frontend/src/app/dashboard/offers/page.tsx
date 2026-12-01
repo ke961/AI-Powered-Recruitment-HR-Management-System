@@ -2,17 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { DashboardSidebar } from '@/components/dashboard-sidebar';
-import { Modal } from '@/components/ui/modal';
 import { TableSkeleton } from '@/components/ui/skeleton';
+import { CreateOfferModal } from '@/components/offers/create-offer-modal';
 import { useToast } from '@/context/toast-context';
 import { api } from '@/lib/api';
-import {
-  Gift,
-  Plus,
-  CheckCircle2,
-  Send,
-  Loader2,
-} from 'lucide-react';
+import { Gift, Plus, CheckCircle2, Send } from 'lucide-react';
 
 export default function OffersPage() {
   const toast = useToast();
@@ -21,15 +15,6 @@ export default function OffersPage() {
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
-  // New offer form state
-  const [selectedAppId, setSelectedAppId] = useState('');
-  const [baseSalary, setBaseSalary] = useState(140000);
-  const [bonus, setBonus] = useState(15000);
-  const [equity, setEquity] = useState('0.15% stock options over 4 years');
-  const [joiningDate, setJoiningDate] = useState('2026-12-15');
-  const [expiryDate, setExpiryDate] = useState('2026-12-05');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
   useEffect(() => {
     loadData(true);
   }, []);
@@ -37,39 +22,13 @@ export default function OffersPage() {
   const loadData = async (showSkeleton = false) => {
     if (showSkeleton) setLoading(true);
     try {
-      const [offerList, appList] = await Promise.all([
-        api.getOffers(),
-        api.getAllApplications(),
-      ]);
+      const [offerList, appList] = await Promise.all([api.getOffers(), api.getAllApplications()]);
       setOffers(offerList || []);
       setApplications(appList || []);
-      if (appList?.length > 0 && !selectedAppId) setSelectedAppId(appList[0].id);
     } catch (e: any) {
       toast.error('Failed to load offers', e.message);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleCreateOffer = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    try {
-      await api.createOffer({
-        applicationId: selectedAppId,
-        baseSalary: Number(baseSalary),
-        bonus: Number(bonus),
-        equity,
-        joiningDate: new Date(joiningDate).toISOString(),
-        expiryDate: new Date(expiryDate).toISOString(),
-      });
-      setShowCreateModal(false);
-      toast.success('Formal offer created', 'Ready for managerial approval or candidate dispatch.');
-      loadData(false);
-    } catch (e: any) {
-      toast.error('Offer creation failed', e.message);
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -97,7 +56,9 @@ export default function OffersPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Offer & Hiring Management</h1>
-            <p className="text-xs text-slate-500 mt-1">Generate formal job offers, handle approvals, and convert candidates into employees.</p>
+            <p className="text-xs text-slate-500 mt-1">
+              Generate formal job offers, handle approvals, and convert candidates into employees.
+            </p>
           </div>
 
           <button
@@ -116,7 +77,9 @@ export default function OffersPage() {
           <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 animate-fade-in">
             <Gift className="w-12 h-12 text-slate-300 mx-auto mb-3" />
             <div className="text-base font-bold text-slate-800">No job offers generated yet</div>
-            <p className="text-xs text-slate-500 mt-1">Select a finalist candidate to prepare and send an official offer letter.</p>
+            <p className="text-xs text-slate-500 mt-1">
+              Select a finalist candidate to prepare and send an official offer letter.
+            </p>
           </div>
         ) : (
           <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs animate-fade-in">
@@ -137,13 +100,16 @@ export default function OffersPage() {
                     <tr key={offer.id} className="hover:bg-slate-50/60 transition">
                       <td className="px-6 py-4">
                         <div className="font-bold text-slate-900">
-                          {offer.application?.candidate?.user?.firstName} {offer.application?.candidate?.user?.lastName}
+                          {offer.application?.candidate?.user?.firstName}{' '}
+                          {offer.application?.candidate?.user?.lastName}
                         </div>
                         <div className="text-[11px] text-slate-400">{offer.application?.job?.title}</div>
                       </td>
                       <td className="px-6 py-4">
                         <div className="font-bold text-slate-900">${offer.baseSalary?.toLocaleString()} / yr</div>
-                        <div className="text-[11px] text-slate-500">Bonus: ${offer.bonus?.toLocaleString() || 0}</div>
+                        <div className="text-[11px] text-slate-500">
+                          Bonus: ${offer.bonus?.toLocaleString() || 0}
+                        </div>
                       </td>
                       <td className="px-6 py-4 font-medium text-slate-700">
                         {new Date(offer.joiningDate).toLocaleDateString()}
@@ -204,103 +170,12 @@ export default function OffersPage() {
           </div>
         )}
 
-        {/* Generate Offer Modal */}
-        <Modal
+        <CreateOfferModal
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
-          title="Generate Formal Job Offer"
-          maxWidth="md"
-        >
-          <form onSubmit={handleCreateOffer} className="space-y-4 text-xs">
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">Select Candidate Application</label>
-              <select
-                value={selectedAppId}
-                onChange={(e) => setSelectedAppId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
-              >
-                {applications.map((app) => (
-                  <option key={app.id} value={app.id}>
-                    {app.candidate?.user?.firstName} {app.candidate?.user?.lastName} — {app.job?.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Base Salary ($)</label>
-                <input
-                  type="number"
-                  required
-                  value={baseSalary}
-                  onChange={(e) => setBaseSalary(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Performance Bonus ($)</label>
-                <input
-                  type="number"
-                  value={bonus}
-                  onChange={(e) => setBonus(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block font-semibold text-slate-700 mb-1">Equity & Options</label>
-              <input
-                type="text"
-                value={equity}
-                onChange={(e) => setEquity(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-300"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Joining Date</label>
-                <input
-                  type="date"
-                  required
-                  value={joiningDate}
-                  onChange={(e) => setJoiningDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Offer Expiry Date</label>
-                <input
-                  type="date"
-                  required
-                  value={expiryDate}
-                  onChange={(e) => setExpiryDate(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300"
-                />
-              </div>
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowCreateModal(false)}
-                className="px-4 py-2 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 btn-press"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="px-5 py-2 rounded-xl bg-brand-600 text-white font-semibold shadow-sm hover:bg-brand-700 disabled:opacity-50 inline-flex items-center gap-1.5 btn-press"
-              >
-                {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                {isSubmitting ? 'Generating...' : 'Create Offer'}
-              </button>
-            </div>
-          </form>
-        </Modal>
+          applications={applications}
+          onCreated={() => loadData(false)}
+        />
       </main>
     </div>
   );
