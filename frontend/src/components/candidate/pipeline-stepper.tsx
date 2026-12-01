@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Check } from 'lucide-react';
 import { CANDIDATE_STEPPER_STAGES } from '@/constants/pipeline';
 
 export function PipelineStepper({ currentStage }: { currentStage: string }) {
@@ -17,7 +18,7 @@ export function PipelineStepper({ currentStage }: { currentStage: string }) {
           return (
             <div key={step} className="flex flex-col items-center relative z-10">
               <div
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all duration-300 shadow-xs ${
+                className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold transition-all duration-300 shadow-xs tabular-nums ${
                   isCurrent
                     ? 'bg-brand-600 text-white ring-4 ring-brand-100 scale-110'
                     : isComplete
@@ -25,7 +26,7 @@ export function PipelineStepper({ currentStage }: { currentStage: string }) {
                     : 'bg-slate-200 text-slate-500'
                 }`}
               >
-                {isComplete ? '✓' : idx + 1}
+                {isComplete ? <Check className="w-3.5 h-3.5" strokeWidth={3} /> : idx + 1}
               </div>
               <span
                 className={`text-[10px] mt-1.5 font-bold uppercase tracking-tight ${
