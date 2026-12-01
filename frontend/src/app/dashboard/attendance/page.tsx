@@ -71,31 +71,31 @@ export default function AttendancePage() {
       <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-7xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Daily Attendance Management</h1>
+            <h1 className="text-2xl font-extrabold text-slate-950 tracking-tight">Daily Attendance Management</h1>
             <p className="text-xs text-slate-500 mt-1">
               Real-time daily check-in/out records, late arrival grace period monitoring, and monthly summaries.
             </p>
           </div>
           {now && (
-            <div className="px-4 py-2 rounded-2xl bg-white border border-slate-200 shadow-xs text-right">
+            <div className="px-4 py-2 rounded-2xl bg-white border border-slate-200/90 shadow-xs text-right">
               <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Live Clock</div>
-              <div className="text-sm font-mono font-bold text-slate-900">{now.toLocaleTimeString()}</div>
+              <div className="text-sm font-mono font-bold text-slate-950 tabular-nums">{now.toLocaleTimeString()}</div>
             </div>
           )}
         </div>
 
         {/* Action card */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-xs mb-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/90 shadow-xs mb-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2">
               <Clock className="w-5 h-5 text-brand-600" />
-              <h3 className="text-base font-bold text-slate-900">Your Attendance for Today</h3>
+              <h3 className="text-base font-bold text-slate-950">Your Attendance for Today</h3>
             </div>
             <p className="text-xs text-slate-500 mt-1">
               Standard work day starts at 09:00 AM (09:30 AM grace period).
             </p>
             {todayRecord?.checkIn && (
-              <div className="mt-2.5 text-xs font-semibold text-brand-700 bg-brand-50 px-3 py-1 rounded-xl border border-brand-200 inline-block">
+              <div className="mt-2.5 text-xs font-semibold text-brand-700 bg-brand-50 px-3 py-1 rounded-xl border border-brand-200 inline-block tabular-nums">
                 In: {new Date(todayRecord.checkIn).toLocaleTimeString()}
                 {todayRecord.checkOut ? ` • Out: ${new Date(todayRecord.checkOut).toLocaleTimeString()}` : ' • Active Session'}
               </div>
@@ -117,7 +117,7 @@ export default function AttendancePage() {
               type="button"
               onClick={handleCheckOut}
               disabled={!todayRecord?.checkIn || !!todayRecord?.checkOut || submitting !== null}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs shadow-sm transition disabled:opacity-40 btn-press"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-sm transition disabled:opacity-40 btn-press"
             >
               {submitting === 'OUT' ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
               {todayRecord?.checkOut ? 'Checked Out' : 'Log Check-out'}
@@ -129,10 +129,10 @@ export default function AttendancePage() {
         {loading ? (
           <TableSkeleton rows={5} cols={5} />
         ) : (
-          <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs animate-fade-in">
+          <div className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-xs animate-fade-in">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900">Today&apos;s Workforce Log</h3>
-              <span className="text-xs text-slate-400">{new Date().toDateString()}</span>
+              <h3 className="text-sm font-bold text-slate-950">Today&apos;s Workforce Log</h3>
+              <span className="text-xs text-slate-400 tabular-nums">{new Date().toDateString()}</span>
             </div>
 
             <div className="overflow-x-auto">
@@ -159,10 +159,10 @@ export default function AttendancePage() {
                         <td className="px-6 py-4 font-bold text-slate-900">
                           {rec.employee?.user?.firstName} {rec.employee?.user?.lastName}
                         </td>
-                        <td className="px-6 py-4 font-mono">
+                        <td className="px-6 py-4 font-mono tabular-nums">
                           {rec.checkIn ? new Date(rec.checkIn).toLocaleTimeString() : '—'}
                         </td>
-                        <td className="px-6 py-4 font-mono">
+                        <td className="px-6 py-4 font-mono tabular-nums">
                           {rec.checkOut ? new Date(rec.checkOut).toLocaleTimeString() : '—'}
                         </td>
                         <td className="px-6 py-4">
