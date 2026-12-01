@@ -62,7 +62,7 @@ export function Modal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
       onMouseDown={(e) => {
         if (closeOnBackdrop && e.target === e.currentTarget) {
           onClose();
@@ -70,22 +70,22 @@ export function Modal({
       }}
     >
       <div
-        className={`bg-white rounded-3xl ${WIDTH_CLASSES[maxWidth]} w-full p-6 shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col animate-scale-in`}
+        className={`bg-[#0e1422] text-slate-100 rounded-3xl ${WIDTH_CLASSES[maxWidth]} w-full p-6 shadow-2xl shadow-black/70 border border-slate-800 max-h-[90vh] flex flex-col animate-spring-in`}
       >
         {(title || icon) && (
-          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 flex-shrink-0">
+          <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-800 flex-shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               {icon && <div className="flex-shrink-0">{icon}</div>}
               <div className="min-w-0">
-                {title && <h3 className="text-base font-bold text-slate-900 truncate">{title}</h3>}
-                {subtitle && <p className="text-xs text-slate-500 mt-0.5 truncate">{subtitle}</p>}
+                {title && <h3 className="text-base font-bold text-white truncate">{title}</h3>}
+                {subtitle && <p className="text-xs text-slate-400 mt-0.5 truncate">{subtitle}</p>}
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition btn-press flex-shrink-0"
+              className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition btn-press flex-shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -95,7 +95,7 @@ export function Modal({
         <div className="flex-1 overflow-y-auto py-4">{children}</div>
 
         {footer && (
-          <div className="pt-4 border-t border-slate-100 flex-shrink-0">{footer}</div>
+          <div className="pt-4 border-t border-slate-800 flex-shrink-0">{footer}</div>
         )}
       </div>
     </div>
