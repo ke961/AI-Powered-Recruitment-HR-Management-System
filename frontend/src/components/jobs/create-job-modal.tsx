@@ -60,37 +60,37 @@ export function CreateJobModal({ isOpen, onClose, onCreated }: CreateJobModalPro
     <Modal isOpen={isOpen} onClose={onClose} title="Create New Job Posting" maxWidth="lg">
       <form onSubmit={handleCreate} className="space-y-4 text-xs">
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Job Title</label>
+          <label className="block font-semibold text-slate-300 mb-1">Job Title</label>
           <input
             type="text"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Senior Machine Learning Engineer"
-            className="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+            className="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Department</label>
+            <label className="block font-semibold text-slate-300 mb-1">Department</label>
             <select
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             >
               <option value="Engineering">Engineering</option>
-              <option value="Product & Design">Product & Design</option>
+              <option value="Product & Design">Product &amp; Design</option>
               <option value="Data Science">Data Science</option>
               <option value="Marketing">Marketing</option>
             </select>
           </div>
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Employment Type</label>
+            <label className="block font-semibold text-slate-300 mb-1">Employment Type</label>
             <select
               value={employmentType}
               onChange={(e) => setEmploymentType(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             >
               <option value="FULL_TIME">Full Time</option>
               <option value="PART_TIME">Part Time</option>
@@ -102,11 +102,11 @@ export function CreateJobModal({ isOpen, onClose, onCreated }: CreateJobModalPro
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Experience Level</label>
+            <label className="block font-semibold text-slate-300 mb-1">Experience Level</label>
             <select
               value={experienceLevel}
               onChange={(e) => setExperienceLevel(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             >
               <option value="JUNIOR">Junior Level</option>
               <option value="MID">Mid Level</option>
@@ -115,67 +115,67 @@ export function CreateJobModal({ isOpen, onClose, onCreated }: CreateJobModalPro
             </select>
           </div>
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Location</label>
+            <label className="block font-semibold text-slate-300 mb-1">Location</label>
             <input
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             />
           </div>
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Target Skills (comma separated)</label>
+          <label className="block font-semibold text-slate-300 mb-1">Target Skills (comma separated)</label>
           <input
             type="text"
             value={skills}
             onChange={(e) => setSkills(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-slate-300"
+            className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Min Salary ($)</label>
+            <label className="block font-semibold text-slate-300 mb-1">Min Salary ($)</label>
             <input
               type="number"
               value={salaryMin}
               onChange={(e) => setSalaryMin(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             />
           </div>
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Max Salary ($)</label>
+            <label className="block font-semibold text-slate-300 mb-1">Max Salary ($)</label>
             <input
               type="number"
               value={salaryMax}
               onChange={(e) => setSalaryMax(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300"
+              className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100"
             />
           </div>
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Job Description</label>
+          <label className="block font-semibold text-slate-300 mb-1">Job Description</label>
           <textarea
             rows={4}
             required
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Provide detailed responsibilities and role summary..."
-            className="w-full px-3 py-2 rounded-xl border border-slate-300"
+            className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100 placeholder:text-slate-500"
           />
         </div>
 
         <div>
-          <label className="block font-semibold text-slate-700 mb-1">Key Requirements (Optional)</label>
+          <label className="block font-semibold text-slate-300 mb-1">Key Requirements (Optional)</label>
           <textarea
             rows={2}
             value={requirements}
             onChange={(e) => setRequirements(e.target.value)}
             placeholder="Years of experience, core tech stack, education..."
-            className="w-full px-3 py-2 rounded-xl border border-slate-300"
+            className="w-full px-3 py-2 rounded-xl border border-slate-800 bg-slate-950/80 text-slate-100 placeholder:text-slate-500"
           />
         </div>
 
@@ -183,14 +183,14 @@ export function CreateJobModal({ isOpen, onClose, onCreated }: CreateJobModalPro
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 transition btn-press"
+            className="px-4 py-2 rounded-xl font-semibold text-slate-300 hover:bg-slate-800 transition btn-press"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isCreating}
-            className="px-5 py-2 rounded-xl bg-brand-600 text-white font-semibold shadow-sm hover:bg-brand-700 disabled:opacity-50 inline-flex items-center gap-1.5 transition btn-press"
+            className="px-5 py-2 rounded-xl btn-shimmer font-semibold disabled:opacity-50 inline-flex items-center gap-1.5 btn-press"
           >
             {isCreating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             {isCreating ? 'Publishing...' : 'Publish Vacancy'}
