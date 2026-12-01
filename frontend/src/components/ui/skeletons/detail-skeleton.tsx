@@ -7,8 +7,8 @@ export function DetailSkeleton() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6 animate-fade-in">
       <Skeleton className="h-4 w-32" />
-      <div className="bg-white rounded-3xl p-8 border border-slate-200 space-y-6">
-        <div className="flex flex-col md:flex-row justify-between gap-4 pb-6 border-b border-slate-100">
+      <div className="bg-[#0d121f] rounded-3xl p-8 border border-slate-800 space-y-6">
+        <div className="flex flex-col md:flex-row justify-between gap-4 pb-6 border-b border-slate-800">
           <div className="space-y-3 flex-1">
             <div className="flex gap-2">
               <Skeleton className="h-5 w-24 rounded-full" />
