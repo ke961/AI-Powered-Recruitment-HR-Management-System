@@ -1,7 +1,8 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { LeavesService } from './leaves.service.js';
-import { CreateLeaveRequestDto, ReviewLeaveRequestDto } from './dto/create-leave.dto.js';
+import { CreateLeaveRequestDto } from './dto/create-leave-request.dto.js';
+import { ReviewLeaveRequestDto } from './dto/review-leave-request.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
