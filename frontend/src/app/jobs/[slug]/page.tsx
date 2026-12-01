@@ -5,17 +5,19 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { api, JobPosting } from '@/lib/api';
 import { useAuth } from '@/context/auth-context';
+import { useToast } from '@/context/toast-context';
+import { Modal } from '@/components/ui/modal';
+import { DetailSkeleton } from '@/components/ui/skeleton';
 import {
-  Briefcase,
   MapPin,
-  Clock,
   DollarSign,
   ArrowLeft,
   UploadCloud,
   CheckCircle2,
   AlertCircle,
   Sparkles,
-  FileText,
+  Loader2,
+  FileCheck2,
 } from 'lucide-react';
 
 export default function JobDetailPage() {
@@ -23,6 +25,7 @@ export default function JobDetailPage() {
   const slug = params.slug as string;
   const router = useRouter();
   const { user } = useAuth();
+  const toast = useToast();
 
   const [job, setJob] = useState<JobPosting | null>(null);
   const [loading, setLoading] = useState(true);
@@ -33,6 +36,7 @@ export default function JobDetailPage() {
   const [resumeUrl, setResumeUrl] = useState('');
   const [coverLetter, setCoverLetter] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [isDragActive, setIsDragActive] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -46,10 +50,7 @@ export default function JobDetailPage() {
     }
   }, [slug]);
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const processSelectedFile = async (file: File) => {
     setSelectedFile(file);
     setIsUploading(true);
     setError(null);
@@ -57,16 +58,32 @@ export default function JobDetailPage() {
     try {
       const res = await api.uploadResume(file);
       setResumeUrl(res.url);
+      toast.success('Resume uploaded', `${file.name} is ready for AI screening.`);
     } catch (err: any) {
-      setError(err.message || 'File upload failed');
+      const msg = err.message || 'File upload failed';
+      setError(msg);
+      toast.error('Upload failed', msg);
     } finally {
       setIsUploading(false);
     }
   };
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) await processSelectedFile(file);
+  };
+
+  const handleFileDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragActive(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) await processSelectedFile(file);
+  };
+
   const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
+      toast.info('Sign in required', 'Please sign in or register as a candidate to apply.');
       router.push('/login');
       return;
     }
@@ -86,26 +103,27 @@ export default function JobDetailPage() {
         coverLetter,
       });
 
-      // Trigger AI screening automatically
       api.triggerScreening(app.id).catch(() => {});
-
       setSuccess(true);
+      toast.success('Application submitted!', 'Your CV has been queued for explainable AI review.');
     } catch (err: any) {
-      setError(err.message || 'Application failed. You may have already applied for this vacancy.');
+      const msg = err.message || 'Application failed. You may have already applied for this vacancy.';
+      setError(msg);
+      toast.error('Could not submit application', msg);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   if (loading) {
-    return <div className="text-center py-20 text-slate-400">Loading vacancy details...</div>;
+    return <DetailSkeleton />;
   }
 
   if (!job) {
     return (
-      <div className="text-center py-20">
+      <div className="text-center py-20 animate-fade-in">
         <h2 className="text-lg font-bold text-slate-800">Job Not Found</h2>
-        <Link href="/jobs" className="mt-4 text-sm text-brand-600 hover:underline">
+        <Link href="/jobs" className="mt-4 inline-block text-sm font-semibold text-brand-600 hover:underline">
           &larr; Return to career listings
         </Link>
       </div>
@@ -117,7 +135,7 @@ export default function JobDetailPage() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           href="/jobs"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 mb-6 transition"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 mb-6 transition btn-press"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to all jobs
@@ -154,8 +172,9 @@ export default function JobDetailPage() {
             </div>
 
             <button
+              type="button"
               onClick={() => setShowApplyModal(true)}
-              className="px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition shadow-md shadow-brand-500/20 whitespace-nowrap self-start md:self-center"
+              className="px-6 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition shadow-md shadow-brand-500/20 whitespace-nowrap self-start md:self-center btn-press"
             >
               Apply for this Role
             </button>
@@ -192,116 +211,130 @@ export default function JobDetailPage() {
         </div>
 
         {/* Apply Modal */}
-        {showApplyModal && (
-          <div className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900">Apply for Position</h3>
-                    <p className="text-xs text-slate-500">{job.title}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setShowApplyModal(false)}
-                  className="text-slate-400 hover:text-slate-700 text-lg font-bold"
+        <Modal
+          isOpen={showApplyModal}
+          onClose={() => setShowApplyModal(false)}
+          title="Apply for Position"
+          subtitle={job.title}
+          icon={
+            <div className="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+              <Sparkles className="w-4 h-4" />
+            </div>
+          }
+        >
+          {success ? (
+            <div className="text-center py-6 animate-scale-in">
+              <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
+              <h4 className="text-lg font-bold text-slate-900">Application Submitted!</h4>
+              <p className="text-xs text-slate-600 mt-2 max-w-xs mx-auto leading-relaxed">
+                Your resume has been uploaded and queued for explainable AI screening. Our recruitment team will review your profile.
+              </p>
+              <div className="mt-6 flex justify-center gap-3">
+                <Link
+                  href="/candidate/applications"
+                  className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition btn-press"
                 >
-                  &times;
+                  Track My Application
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setShowApplyModal(false)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition btn-press"
+                >
+                  Close
                 </button>
               </div>
-
-              {success ? (
-                <div className="text-center py-8">
-                  <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
-                  <h4 className="text-lg font-bold text-slate-900">Application Submitted!</h4>
-                  <p className="text-xs text-slate-600 mt-2 max-w-xs mx-auto">
-                    Your resume has been uploaded and queued for explainable AI screening. Our recruitment team will review your profile.
-                  </p>
-                  <div className="mt-6 flex justify-center gap-3">
-                    <Link
-                      href="/candidate/applications"
-                      className="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold"
-                    >
-                      Track My Application
-                    </Link>
-                    <button
-                      onClick={() => setShowApplyModal(false)}
-                      className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleApply} className="mt-4 space-y-4">
-                  {error && (
-                    <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                      <span>{error}</span>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Upload Resume / CV (PDF or DOCX, max 10MB)
-                    </label>
-                    <div className="border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-4 text-center cursor-pointer transition">
-                      <input
-                        type="file"
-                        accept=".pdf,.doc,.docx"
-                        onChange={handleFileUpload}
-                        className="hidden"
-                        id="resume-upload"
-                      />
-                      <label htmlFor="resume-upload" className="cursor-pointer flex flex-col items-center">
-                        <UploadCloud className="w-8 h-8 text-slate-400 mb-1" />
-                        <span className="text-xs font-medium text-slate-700">
-                          {selectedFile ? selectedFile.name : 'Click to select your CV'}
-                        </span>
-                        <span className="text-[10px] text-slate-400 mt-0.5">
-                          {isUploading ? 'Uploading document...' : 'PDF or DOCX supported'}
-                        </span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      Cover Letter or Note (Optional)
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={coverLetter}
-                      onChange={(e) => setCoverLetter(e.target.value)}
-                      placeholder="Why are you a great fit for this position?..."
-                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
-                    />
-                  </div>
-
-                  <div className="pt-2 flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowApplyModal(false)}
-                      className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isSubmitting || isUploading}
-                      className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm disabled:opacity-50"
-                    >
-                      {isSubmitting ? 'Submitting...' : 'Submit Application'}
-                    </button>
-                  </div>
-                </form>
-              )}
             </div>
-          </div>
-        )}
+          ) : (
+            <form onSubmit={handleApply} className="space-y-4">
+              {error && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Upload Resume / CV (PDF or DOCX, max 10MB)
+                </label>
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragActive(true);
+                  }}
+                  onDragLeave={() => setIsDragActive(false)}
+                  onDrop={handleFileDrop}
+                  className={`border-2 border-dashed rounded-2xl p-5 text-center cursor-pointer transition-all duration-150 ${
+                    isDragActive
+                      ? 'border-brand-500 bg-brand-50/70 scale-[1.01]'
+                      : resumeUrl
+                      ? 'border-emerald-300 bg-emerald-50/40'
+                      : 'border-slate-300 hover:border-brand-500 hover:bg-slate-50/60'
+                  }`}
+                >
+                  <input
+                    type="file"
+                    accept=".pdf,.doc,.docx"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                    id="resume-upload"
+                  />
+                  <label htmlFor="resume-upload" className="cursor-pointer flex flex-col items-center">
+                    {isUploading ? (
+                      <Loader2 className="w-8 h-8 text-brand-500 animate-spin mb-1.5" />
+                    ) : resumeUrl ? (
+                      <FileCheck2 className="w-8 h-8 text-emerald-600 mb-1.5" />
+                    ) : (
+                      <UploadCloud className="w-8 h-8 text-slate-400 mb-1.5" />
+                    )}
+                    <span className="text-xs font-semibold text-slate-800">
+                      {selectedFile ? selectedFile.name : 'Click or drag & drop your CV here'}
+                    </span>
+                    <span className="text-[11px] text-slate-400 mt-0.5">
+                      {isUploading
+                        ? 'Uploading document...'
+                        : resumeUrl
+                        ? 'Upload verified & ready'
+                        : 'PDF or DOCX supported'}
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Cover Letter or Note (Optional)
+                </label>
+                <textarea
+                  rows={3}
+                  value={coverLetter}
+                  onChange={(e) => setCoverLetter(e.target.value)}
+                  placeholder="Why are you a great fit for this position?..."
+                  className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition"
+                />
+              </div>
+
+              <div className="pt-2 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowApplyModal(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition btn-press"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting || isUploading}
+                  className="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-sm disabled:opacity-50 inline-flex items-center gap-1.5 transition btn-press"
+                >
+                  {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  {isSubmitting ? 'Submitting...' : 'Submit Application'}
+                </button>
+              </div>
+            </form>
+          )}
+        </Modal>
       </div>
     </div>
   );
