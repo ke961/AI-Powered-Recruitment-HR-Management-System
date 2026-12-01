@@ -1,7 +1,8 @@
 import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SettingsService } from './settings.service.js';
-import { CreateDepartmentDto, UpdateCompanySettingsDto } from './dto/settings.dto.js';
+import { CreateDepartmentDto } from './dto/create-department.dto.js';
+import { UpdateCompanySettingsDto } from './dto/update-company-settings.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
