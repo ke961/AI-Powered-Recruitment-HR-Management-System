@@ -21,7 +21,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans antialiased selection:bg-brand-100 selection:text-brand-900"
+        className="min-h-screen bg-[#07090e] text-slate-100 flex flex-col font-sans antialiased selection:bg-brand-500/30 selection:text-brand-200"
       >
         <ToastProvider>
           <AuthProvider>
