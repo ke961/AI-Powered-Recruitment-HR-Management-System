@@ -2,15 +2,19 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
+import { useAuth } from '@/context/auth-context';
 import { useConfirm, useToast } from '@/context/toast-context';
 import { AuthGuard } from '@/components/auth-guard';
 import { ListSkeleton } from '@/components/ui/skeleton';
 import { ApplicationCard } from '@/components/candidate/application-card';
 import type { Application } from '@/types';
-import { Briefcase } from 'lucide-react';
+import { ArrowRight, Briefcase, Sparkles } from 'lucide-react';
 
 function CandidateApplicationsContent() {
+  const router = useRouter();
+  const { refreshUser } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
   const [applications, setApplications] = useState<Application[]>([]);
@@ -54,17 +58,23 @@ function CandidateApplicationsContent() {
   const handleOfferResponse = async (offerId: string, decision: 'ACCEPTED' | 'DECLINED', notes: string) => {
     try {
       await api.respondToOffer(offerId, decision, notes);
-      toast.success(
-        decision === 'ACCEPTED' ? 'Offer Accepted' : 'Offer Declined',
-        decision === 'ACCEPTED'
-          ? 'Your onboarding profile will be prepared shortly.'
-          : 'Your response has been shared with the hiring team.',
-      );
+      if (decision === 'ACCEPTED') {
+        await refreshUser();
+        toast.success(
+          'Offer Accepted — Welcome Aboard!',
+          'Your personal employee dashboard has been created automatically.',
+        );
+        router.push('/candidate/dashboard');
+        return;
+      }
+      toast.success('Offer Declined', 'Your response has been shared with the hiring team.');
       loadMyApplications(false);
     } catch (e: any) {
       toast.error('Response failed', e.message);
     }
   };
+
+  const hasHiredApplication = applications.some((a) => a.stage === 'HIRED');
 
   return (
     <div className="flex-1 bg-[#07090e] bg-grid-slate py-10">
@@ -84,6 +94,29 @@ function CandidateApplicationsContent() {
             Browse Open Positions
           </Link>
         </div>
+
+        {hasHiredApplication && (
+          <div className="mb-6 bg-gradient-to-r from-emerald-500/15 via-[#0d121f] to-brand-500/15 rounded-2xl p-4 border border-emerald-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/35 text-emerald-300 flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white">You&apos;re Hired — Your Personal Dashboard is Live!</div>
+                <div className="text-[11px] text-slate-300">
+                  Access your employee profile, onboarding checklist, attendance clock, and leave balances.
+                </div>
+              </div>
+            </div>
+            <Link
+              href="/candidate/dashboard"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs whitespace-nowrap transition btn-press self-start sm:self-center"
+            >
+              Open My Dashboard
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        )}
 
         {loading ? (
           <ListSkeleton count={3} />

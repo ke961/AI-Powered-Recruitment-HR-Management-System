@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Calendar, CheckCircle2, ExternalLink, Gift, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Calendar, CheckCircle2, ExternalLink, Gift, Loader2 } from 'lucide-react';
 import { PipelineStepper } from './pipeline-stepper';
 import type { Application } from '@/types';
 
@@ -84,6 +85,24 @@ export function ApplicationCard({
       </div>
 
       <PipelineStepper currentStage={application.stage} />
+
+      {application.stage === 'HIRED' && (
+        <div className="bg-emerald-500/10 rounded-2xl p-4 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs">
+            <div className="font-bold text-emerald-300">Hired — Employee Dashboard Active</div>
+            <div className="text-slate-300 mt-0.5">
+              Your employee record, onboarding checklist, attendance, and leave portal are ready.
+            </div>
+          </div>
+          <Link
+            href="/candidate/dashboard"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs whitespace-nowrap transition btn-press self-start sm:self-center"
+          >
+            Open My Dashboard
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
 
       {application.interviews && application.interviews.length > 0 && (
         <div className="bg-fuchsia-500/10 rounded-2xl p-4 border border-fuchsia-500/30">

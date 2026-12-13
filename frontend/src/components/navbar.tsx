@@ -30,6 +30,7 @@ export function Navbar() {
   const { user, logout, demoLogin } = useAuth();
 
   const [notifications, setNotifications] = useState<any[]>([]);
+  const [hasHiredDashboard, setHasHiredDashboard] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showDemoMenu, setShowDemoMenu] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -43,10 +44,23 @@ export function Navbar() {
       api.getNotifications()
         .then((data) => setNotifications(data || []))
         .catch(() => {});
+
+      if (user.role === 'CANDIDATE') {
+        if (user.employeeRecord) {
+          setHasHiredDashboard(true);
+        } else {
+          api.getEmployeeMe()
+            .then((emp) => setHasHiredDashboard(!!emp))
+            .catch(() => setHasHiredDashboard(false));
+        }
+      } else {
+        setHasHiredDashboard(false);
+      }
     } else {
       setNotifications([]);
+      setHasHiredDashboard(false);
     }
-  }, [user]);
+  }, [user, pathname]);
 
   useEffect(() => {
     setShowNotifications(false);
@@ -93,7 +107,12 @@ export function Navbar() {
   };
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
-  const profileHref = user?.role === 'CANDIDATE' ? '/candidate/applications' : '/dashboard/profile';
+  const profileHref =
+    user?.role === 'CANDIDATE'
+      ? hasHiredDashboard
+        ? '/candidate/dashboard'
+        : '/candidate/applications'
+      : '/dashboard/profile';
   const initials = user ? `${user.firstName?.[0] || ''}${user.lastName?.[0] || ''}`.toUpperCase() : '';
 
   const navLinks = [
@@ -119,10 +138,17 @@ export function Navbar() {
       show: !!user?.role && user.role !== 'CANDIDATE',
     },
     {
+      href: '/candidate/dashboard',
+      label: 'My Dashboard',
+      icon: LayoutDashboard,
+      active: pathname.startsWith('/candidate/dashboard'),
+      show: user?.role === 'CANDIDATE' && hasHiredDashboard,
+    },
+    {
       href: '/candidate/applications',
       label: 'My Applications',
       icon: UserCheck,
-      active: pathname.startsWith('/candidate'),
+      active: pathname.startsWith('/candidate/applications'),
       show: user?.role === 'CANDIDATE',
     },
   ].filter((link) => link.show);

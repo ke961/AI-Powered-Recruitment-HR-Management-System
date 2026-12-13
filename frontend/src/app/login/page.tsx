@@ -46,8 +46,12 @@ export default function LoginPage() {
     setError(null);
     setIsSubmitting(true);
     try {
-      await login(loginEmail, loginPassword);
-      router.push('/dashboard');
+      const loggedInUser = await login(loginEmail, loginPassword);
+      if (loggedInUser.role === 'CANDIDATE') {
+        router.push(loggedInUser.employeeRecord ? '/candidate/dashboard' : '/candidate/applications');
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err: any) {
       setError(err.message || 'Login failed');
     } finally {

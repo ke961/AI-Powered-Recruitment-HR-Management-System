@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from 'next/link';
 import {
-  Award,
   Briefcase,
   Building2,
   Calendar,

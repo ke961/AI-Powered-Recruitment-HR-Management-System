@@ -13,8 +13,8 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, pass: string) => Promise<void>;
-  demoLogin: (role: DemoRoleKey) => Promise<void>;
+  login: (email: string, pass: string) => Promise<User>;
+  demoLogin: (role: DemoRoleKey) => Promise<User | undefined>;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -39,11 +39,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {
         // fallback
       }
+      api.getProfile()
+        .then((freshUser) => {
+          setUser(freshUser);
+          localStorage.setItem('hireflow_user', JSON.stringify(freshUser));
+        })
+        .catch(() => {});
     }
     setIsLoading(false);
   }, []);
 
-  const login = async (email: string, pass: string) => {
+  const login = async (email: string, pass: string): Promise<User> => {
     setIsLoading(true);
     try {
       const res = await api.login({ email, password: pass });
@@ -55,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         `Welcome back, ${res.user.firstName}!`,
         `Signed in as ${res.user.role.toLowerCase().replace('_', ' ')}`,
       );
+      return res.user;
     } catch (err: any) {
       toast.error('Authentication failed', err.message || 'Check your credentials and try again.');
       throw err;
@@ -66,8 +73,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const demoLogin = async (role: DemoRoleKey) => {
     const creds = DEMO_CREDENTIALS[role];
     if (creds) {
-      await login(creds.email, creds.pass);
+      return login(creds.email, creds.pass);
     }
+    return undefined;
   };
 
   const logout = () => {
