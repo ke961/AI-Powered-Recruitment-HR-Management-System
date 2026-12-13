@@ -25,6 +25,8 @@ export const hrApi = {
   checkInAttendance: () => request<any>('/attendance/check-in', { method: 'POST' }),
   checkOutAttendance: () => request<any>('/attendance/check-out', { method: 'POST' }),
   getTodayAttendance: () => request<any>('/attendance/today'),
+  getMonthlyAttendance: (employeeId: string, month: number, year: number) =>
+    request<any>(`/attendance/monthly/${employeeId}?month=${month}&year=${year}`),
   getAllAttendance: (date?: string) => request<any[]>(`/attendance${date ? `?date=${date}` : ''}`),
 
   // Reports, Settings & Compliance
