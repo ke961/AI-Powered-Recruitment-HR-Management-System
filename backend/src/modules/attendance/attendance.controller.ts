@@ -40,8 +40,9 @@ export class AttendanceController {
     @Param('employeeId') employeeId: string,
     @Query('month', ParseIntPipe) month: number,
     @Query('year', ParseIntPipe) year: number,
+    @CurrentUser() user: { id: string; role: string },
   ) {
-    return this.attendanceService.getMonthlySummary(employeeId, month, year);
+    return this.attendanceService.getMonthlySummary(employeeId, month, year, user);
   }
 
   @Roles(Role.ADMIN, Role.RECRUITER, Role.HIRING_MANAGER)

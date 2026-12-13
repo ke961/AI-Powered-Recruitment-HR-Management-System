@@ -8,6 +8,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { EmployeesService } from '../employees/employees.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
@@ -20,6 +21,7 @@ export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private employeesService: EmployeesService,
   ) {}
 
   async register(dto: RegisterDto) {
@@ -92,6 +94,7 @@ export class AuthService {
     }
 
     const token = this.generateToken(user.id, user.email, user.role);
+    const employeeRecord = await this.employeesService.ensureProvisionedForUser(user.id);
 
     return {
       message: 'Login successful',
@@ -103,11 +106,14 @@ export class AuthService {
         lastName: user.lastName,
         role: user.role,
         status: user.status,
+        employeeRecord,
       },
     };
   }
 
   async getProfile(userId: string) {
+    await this.employeesService.ensureProvisionedForUser(userId);
+
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {

@@ -5,6 +5,7 @@ import { CreateOnboardingTaskDto } from './dto/create-task.dto.js';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { Role } from '../../common/enums/index.js';
 
 @ApiTags('10. Employee Onboarding')
@@ -16,8 +17,11 @@ export class OnboardingController {
 
   @Get('employee/:employeeId')
   @ApiOperation({ summary: 'Get onboarding checklist & progress for an employee' })
-  getEmployeeTasks(@Param('employeeId') employeeId: string) {
-    return this.onboardingService.getEmployeeOnboarding(employeeId);
+  getEmployeeTasks(
+    @Param('employeeId') employeeId: string,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.onboardingService.getEmployeeOnboarding(employeeId, user);
   }
 
   @Roles(Role.ADMIN, Role.RECRUITER)
@@ -29,8 +33,11 @@ export class OnboardingController {
 
   @Patch('task/:taskId/toggle')
   @ApiOperation({ summary: 'Toggle completion status of an onboarding task' })
-  toggleTask(@Param('taskId') taskId: string) {
-    return this.onboardingService.toggleComplete(taskId);
+  toggleTask(
+    @Param('taskId') taskId: string,
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.onboardingService.toggleComplete(taskId, user);
   }
 
   @Roles(Role.ADMIN, Role.RECRUITER)

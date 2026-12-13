@@ -1,5 +1,6 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { Role } from '../../common/enums/index.js';
 
 @Injectable()
 export class AttendanceService {
@@ -111,7 +112,23 @@ export class AttendanceService {
     });
   }
 
-  async getMonthlySummary(employeeId: string, month: number, year: number) {
+  async getMonthlySummary(
+    employeeId: string,
+    month: number,
+    year: number,
+    actor?: { id: string; role: string },
+  ) {
+    const employee = await this.prisma.employee.findUnique({
+      where: { id: employeeId },
+      select: { id: true, userId: true },
+    });
+    if (!employee) {
+      throw new NotFoundException('Employee not found');
+    }
+    if (actor && actor.role === Role.CANDIDATE && employee.userId !== actor.id) {
+      throw new ForbiddenException('You can only view your own attendance summary');
+    }
+
     const startDate = new Date(Date.UTC(year, month - 1, 1));
     const endDate = new Date(Date.UTC(year, month, 0, 23, 59, 59));
 

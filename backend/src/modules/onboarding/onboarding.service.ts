@@ -1,10 +1,18 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { Role } from '../../common/enums/index.js';
 import { CreateOnboardingTaskDto } from './dto/create-task.dto.js';
 
 @Injectable()
 export class OnboardingService {
   constructor(private prisma: PrismaService) {}
+
+  private assertCanAccessEmployee(employeeUserId: string, actor?: { id: string; role: string }) {
+    if (!actor) return;
+    if (actor.role === Role.CANDIDATE && employeeUserId !== actor.id) {
+      throw new ForbiddenException('You can only access your own onboarding tasks');
+    }
+  }
 
   async createTask(dto: CreateOnboardingTaskDto) {
     const employee = await this.prisma.employee.findUnique({
@@ -26,7 +34,16 @@ export class OnboardingService {
     });
   }
 
-  async getEmployeeOnboarding(employeeId: string) {
+  async getEmployeeOnboarding(employeeId: string, actor?: { id: string; role: string }) {
+    const employee = await this.prisma.employee.findUnique({
+      where: { id: employeeId },
+      select: { id: true, userId: true },
+    });
+    if (!employee) {
+      throw new NotFoundException('Employee not found');
+    }
+    this.assertCanAccessEmployee(employee.userId, actor);
+
     const tasks = await this.prisma.onboardingTask.findMany({
       where: { employeeId },
       orderBy: { createdAt: 'asc' },
@@ -44,14 +61,16 @@ export class OnboardingService {
     };
   }
 
-  async toggleComplete(taskId: string) {
+  async toggleComplete(taskId: string, actor?: { id: string; role: string }) {
     const task = await this.prisma.onboardingTask.findUnique({
       where: { id: taskId },
+      include: { employee: { select: { userId: true } } },
     });
 
     if (!task) {
       throw new NotFoundException('Task not found');
     }
+    this.assertCanAccessEmployee(task.employee.userId, actor);
 
     const nextState = !task.isCompleted;
 
