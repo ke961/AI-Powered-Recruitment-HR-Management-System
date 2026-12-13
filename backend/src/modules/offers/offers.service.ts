@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { EmployeesService } from '../employees/employees.service.js';
 import { CreateOfferDto } from './dto/create-offer.dto.js';
 import { UpdateOfferStatusDto } from './dto/update-offer-status.dto.js';
 import { CandidateOfferResponseDto } from './dto/candidate-offer-response.dto.js';
@@ -12,7 +13,10 @@ import { ApplicationStage, OfferStatus } from '../../common/enums/index.js';
 
 @Injectable()
 export class OffersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private employeesService: EmployeesService,
+  ) {}
 
   async create(createdById: string, dto: CreateOfferDto) {
     const application = await this.prisma.application.findUnique({
@@ -199,34 +203,33 @@ export class OffersService {
         data: { stage: ApplicationStage.HIRED },
       });
 
-      // 2. Convert candidate into Employee record
-      const employeeCode = `EMP-${Math.floor(1000 + Math.random() * 9000)}`;
-      await this.prisma.employee.upsert({
-        where: { userId: candidateUserId },
-        create: {
-          userId: candidateUserId,
-          employeeCode,
-          department: offer.application.job.department,
-          designation: offer.application.job.title,
-          dateOfJoining: offer.joiningDate,
-          employmentStatus: 'PROBATION',
-        },
-        update: {
-          department: offer.application.job.department,
-          designation: offer.application.job.title,
-          dateOfJoining: offer.joiningDate,
-          employmentStatus: 'ACTIVE',
-        },
+      // 2. Provision Employee record, onboarding checklist, and leave balance
+      await this.employeesService.provisionFromHire({
+        userId: candidateUserId,
+        department: offer.application.job.department,
+        designation: offer.application.job.title,
+        dateOfJoining: offer.joiningDate,
+        employmentStatus: 'PROBATION',
       });
 
-      // 3. Notify recruiter
+      // 3. Notify recruiter & hired candidate
       await this.prisma.notification.create({
         data: {
           userId: offer.createdById,
           title: 'Offer Accepted! Candidate Hired 🎉',
           message: `${offer.application.candidate.user.firstName} ${offer.application.candidate.user.lastName} accepted the offer for ${offer.application.job.title}.`,
           type: 'OFFER_STATUS',
-          link: `/offers/${offer.id}`,
+          link: `/dashboard/employees`,
+        },
+      });
+
+      await this.prisma.notification.create({
+        data: {
+          userId: candidateUserId,
+          title: 'Welcome Aboard! Your Dashboard is Ready',
+          message: `Your personal employee dashboard and onboarding checklist for ${offer.application.job.title} have been created.`,
+          type: 'OFFER_STATUS',
+          link: `/candidate/dashboard`,
         },
       });
     } else {

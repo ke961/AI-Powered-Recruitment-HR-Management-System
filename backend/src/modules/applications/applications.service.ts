@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { EmployeesService } from '../employees/employees.service.js';
 import { ApplyJobDto } from './dto/apply-job.dto.js';
 import { UpdateStageDto } from './dto/update-stage.dto.js';
 import { AddRecruiterNotesDto } from './dto/add-recruiter-notes.dto.js';
@@ -12,7 +13,10 @@ import { ApplicationStage, JobStatus } from '../../common/enums/index.js';
 
 @Injectable()
 export class ApplicationsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private employeesService: EmployeesService,
+  ) {}
 
   async apply(userId: string, dto: ApplyJobDto) {
     // Ensure candidate profile exists
@@ -330,6 +334,28 @@ export class ApplicationsService {
       },
     });
 
+    // If moved directly to HIRED on Kanban board, provision Employee + Onboarding + LeaveBalance
+    if (dto.stage === ApplicationStage.HIRED && previousStage !== ApplicationStage.HIRED) {
+      const offer = await this.prisma.offer.findUnique({ where: { applicationId } });
+      await this.employeesService.provisionFromHire({
+        userId: application.candidate.userId,
+        department: application.job.department,
+        designation: application.job.title,
+        dateOfJoining: offer?.joiningDate || new Date(),
+        employmentStatus: 'PROBATION',
+      });
+
+      await this.prisma.notification.create({
+        data: {
+          userId: application.candidate.userId,
+          title: 'Congratulations — You Are Hired!',
+          message: `Your personal employee dashboard and onboarding checklist for "${application.job.title}" are now ready.`,
+          type: 'APPLICATION_UPDATE',
+          link: '/candidate/dashboard',
+        },
+      });
+    }
+
     // In-app notification to candidate
     await this.prisma.notification.create({
       data: {
@@ -337,7 +363,7 @@ export class ApplicationsService {
         title: 'Application Status Updated',
         message: `Your application for "${application.job.title}" has moved to: ${dto.stage}`,
         type: 'APPLICATION_UPDATE',
-        link: `/candidate/applications/${application.id}`,
+        link: dto.stage === ApplicationStage.HIRED ? '/candidate/dashboard' : `/candidate/applications`,
       },
     });
 
