@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/context/auth-context';
+import { useAuth, getPostLoginRoute } from '@/context/auth-context';
 import { DEMO_CREDENTIALS, DemoRoleKey } from '@/constants/demo-credentials';
 import { useToast } from '@/context/toast-context';
 import { api } from '@/lib/api';
@@ -47,11 +47,7 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       const loggedInUser = await login(loginEmail, loginPassword);
-      if (loggedInUser.role === 'CANDIDATE') {
-        router.push(loggedInUser.employeeRecord ? '/candidate/dashboard' : '/candidate/applications');
-      } else {
-        router.push('/dashboard');
-      }
+      router.push(getPostLoginRoute(loggedInUser));
     } catch (err: any) {
       setError(err.message || 'Login failed');
     } finally {
@@ -421,13 +417,7 @@ export default function LoginPage() {
                         setDemoBusyRole(role);
                         try {
                           const switchedUser = await demoLogin(role as DemoRoleKey);
-                          router.push(
-                            role === 'CANDIDATE'
-                              ? switchedUser?.employeeRecord
-                                ? '/candidate/dashboard'
-                                : '/candidate/applications'
-                              : '/dashboard',
-                          );
+                          router.push(getPostLoginRoute(switchedUser || { role: role as DemoRoleKey }));
                         } catch {
                           // handled by toast
                         } finally {

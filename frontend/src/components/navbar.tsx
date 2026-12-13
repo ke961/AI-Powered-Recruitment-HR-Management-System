@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuth } from '@/context/auth-context';
+import { useAuth, getPostLoginRoute } from '@/context/auth-context';
 import { DEMO_CREDENTIALS, DemoRoleKey } from '@/constants/demo-credentials';
 import { useToast } from '@/context/toast-context';
 import { api } from '@/lib/api';
@@ -98,13 +98,7 @@ export function Navbar() {
     try {
       const switchedUser = await demoLogin(roleKey);
       setShowDemoMenu(false);
-      router.push(
-        roleKey === 'CANDIDATE'
-          ? switchedUser?.employeeRecord
-            ? '/candidate/dashboard'
-            : '/candidate/applications'
-          : '/dashboard',
-      );
+      router.push(getPostLoginRoute(switchedUser || { role: roleKey }));
     } catch {
       // toast handled in AuthProvider
     } finally {

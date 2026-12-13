@@ -114,6 +114,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+export function getPostLoginRoute(user?: Pick<User, 'role' | 'employeeRecord'> | null): string {
+  if (!user) return '/login';
+  if (user.role === 'CANDIDATE') {
+    return user.employeeRecord ? '/candidate/dashboard' : '/candidate/applications';
+  }
+  return '/dashboard';
+}
+
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/context/auth-context';
+import { useAuth, getPostLoginRoute } from '@/context/auth-context';
 import { DEMO_CREDENTIALS, DemoRoleKey } from '@/constants/demo-credentials';
 import {
   Sparkles,
@@ -51,13 +51,7 @@ export default function HomePage() {
     setLoadingRole(role);
     try {
       const switchedUser = await demoLogin(role);
-      router.push(
-        role === 'CANDIDATE'
-          ? switchedUser?.employeeRecord
-            ? '/candidate/dashboard'
-            : '/candidate/applications'
-          : '/dashboard',
-      );
+      router.push(getPostLoginRoute(switchedUser || { role }));
     } catch {
       // handled by toast
     } finally {
