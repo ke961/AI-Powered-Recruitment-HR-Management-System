@@ -96,9 +96,15 @@ export function Navbar() {
   const handleQuickDemoSwitch = async (roleKey: DemoRoleKey) => {
     setSwitchingRole(roleKey);
     try {
-      await demoLogin(roleKey);
+      const switchedUser = await demoLogin(roleKey);
       setShowDemoMenu(false);
-      router.push(roleKey === 'CANDIDATE' ? '/candidate/applications' : '/dashboard');
+      router.push(
+        roleKey === 'CANDIDATE'
+          ? switchedUser?.employeeRecord
+            ? '/candidate/dashboard'
+            : '/candidate/applications'
+          : '/dashboard',
+      );
     } catch {
       // toast handled in AuthProvider
     } finally {

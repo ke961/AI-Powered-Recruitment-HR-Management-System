@@ -150,7 +150,7 @@ export class LeavesService {
         title: `Leave Request ${dto.status}`,
         message: `Your ${request.leaveType} leave request for ${request.daysCount} day(s) was ${dto.status.toLowerCase()}.`,
         type: 'SYSTEM',
-        link: '/employee/leaves',
+        link: '/candidate/dashboard',
       },
     });
 

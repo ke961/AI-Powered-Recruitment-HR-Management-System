@@ -420,8 +420,14 @@ export default function LoginPage() {
                       onClick={async () => {
                         setDemoBusyRole(role);
                         try {
-                          await demoLogin(role as DemoRoleKey);
-                          router.push(role === 'CANDIDATE' ? '/candidate/applications' : '/dashboard');
+                          const switchedUser = await demoLogin(role as DemoRoleKey);
+                          router.push(
+                            role === 'CANDIDATE'
+                              ? switchedUser?.employeeRecord
+                                ? '/candidate/dashboard'
+                                : '/candidate/applications'
+                              : '/dashboard',
+                          );
                         } catch {
                           // handled by toast
                         } finally {
